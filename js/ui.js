@@ -909,6 +909,16 @@
   UI.renderOAuth = function () {
     var online = !!TT.Online.ready;
     var k = online ? TT.Online.linkedKinds() : {};
+    // GitHub は自前サーバー側の状態（Ver.8.1）。読めたら描き直す
+    k.github = !!UI._gh;
+    if (online && !UI._ghLoading) {
+      UI._ghLoading = true;
+      App.githubStatus().then(function (s) {
+        var v = s.loggedIn ? s.login : null;
+        UI._ghLoading = false;
+        if (v !== UI._gh) { UI._gh = v; UI.renderOAuth(); }
+      });
+    }
     var en = TT.OAuth.ENABLED;
     var any = en.some(function (x) { return k[x]; });
     var names = en.map(function (x) { return TT.OAuth.KINDS[x].label; }).join(' か ');
@@ -922,12 +932,13 @@
       document.querySelector('.oauth-row[data-kind="' + kind + '"]').hidden = en.indexOf(kind) < 0;
       var on = !!k[kind];
       var st = $('oauth-' + kind + '-state');
-      st.textContent = on ? 'ログイン済み' : '';
+      st.textContent = on ? (kind === 'github' ? 'ログイン済み（' + UI._gh + '）' : 'ログイン済み') : '';
       st.classList.toggle('on', on);
       var login = $('oauth-' + kind + '-login');
       login.hidden = !online || on;
       login.disabled = !online;
-      $('oauth-' + kind + '-unlink').hidden = !(online && on && TT.OAuth.canUnlink(TT.Online.auth.currentUser, kind));
+      // GitHub は預けたコードを消すだけなので、データには戻れる（復元コードが残る）。いつでも外せる
+      $('oauth-' + kind + '-unlink').hidden = !(online && on && (kind === 'github' || TT.OAuth.canUnlink(TT.Online.auth.currentUser, kind)));
     });
   };
 

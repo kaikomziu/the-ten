@@ -89,6 +89,17 @@
         });
       }
 
+      /* GitHub ログインから戻ってきたところ（Ver.8.1）。
+         お知らせより先に片付ける（新しい端末で戻ってきた人に、引っ越し案内を出さない） */
+      var gh = new URLSearchParams(location.search).get('gh');
+      if (gh) {
+        var ghMsg = new URLSearchParams(location.search).get('msg');
+        history.replaceState(null, '', location.pathname);   // 読み込み直しで繰り返さない
+        if (gh === 'done' && online.ok) { notices.length = 0; setTimeout(function () { App.finishGitHub(); }, 300); }
+        else if (gh === 'cancel') setTimeout(function () { UI.toast('GitHub ログインをやめました'); }, 600);
+        else if (gh === 'error') setTimeout(function () { UI.toast(ghMsg || 'GitHub ログインに失敗しました'); }, 600);
+      }
+
       (function showNext() {
         var next = notices.shift();
         if (!next) return;
@@ -416,6 +427,7 @@
       // Google・GitHub（Ver.8.1）
       ['google', 'github'].forEach(function (kind) {
         $('oauth-' + kind + '-login').onclick = async function () {
+          if (kind === 'github') { App.startGitHubLogin(); return; }
           var btn = this; btn.disabled = true;
           try {
             var r = await App.loginWithOAuth(kind);
@@ -430,7 +442,10 @@
           var label = TT.OAuth.KINDS[kind].label;
           if (!confirm(label + ' とのつながりを外しますか？\n外したあとは、' + label + ' のボタンではこのデータに戻れません。')) return;
           var btn = this; btn.disabled = true;
-          try { await TT.Online.unlinkOAuth(kind); UI.toast(label + ' を外しました'); }
+          try {
+            if (kind === 'github') await App.githubLogout(); else await TT.Online.unlinkOAuth(kind);
+            UI.toast(label + ' を外しました');
+          }
           catch (e) { UI.toast(e.message); }
           btn.disabled = false;
           UI.renderRestore(App);
@@ -1085,6 +1100,9 @@
       if (!old) throw new Error('この端末にはコードが控えられていないので、作り直せません。発行した端末で行ってください。');
       var next = await TT.Online.rotateRestoreCode(old);
       this.saveRestoreCode(TT.Online.uid, next);
+      // GitHub に預けていたら、新しいコードに差し替える（古いコードはもう使えない）
+      var gh = await this.githubStatus();
+      if (gh.loggedIn && gh.code === old) { try { await this._githubPut(next); } catch (e) { UI.toast(e.message); } }
       return next;
     },
 
@@ -1099,6 +1117,73 @@
      * まず、いまのアカウントに結びつける（データはそのまま）。その鍵が別のアカウントの
      * ものだったら、そちらに切り替えるかを聞き、切り替えたら読み込み直す（復元コードと同じ流れ）。
      */
+    /* ---------------- GitHub ログイン（Ver.8.1） ----------------
+     * Firebase の設定を変えずに作るため、ログインは自前のサーバー（api/github-*.js）で行い、
+     * GitHub アカウントごとに「そのプレイヤーの復元コード」を暗号化して預けておく。
+     *   ・預けたコードが無い → いまのアカウントのコードを（無ければ発行して）預ける
+     *   ・預けたコードがある → それがいまのアカウントのものなら何もしない。
+     *                           別のアカウントのものなら、切り替えるかを聞いて復元する
+     */
+    async githubStatus() {
+      try {
+        var r = await fetch('/api/github-vault', { cache: 'no-store', credentials: 'same-origin' });
+        if (r.status === 401) return { loggedIn: false };
+        if (!r.ok) return { loggedIn: false, error: true };
+        var j = await r.json();
+        return { loggedIn: true, login: j.login, code: j.code };
+      } catch (e) { return { loggedIn: false, error: true }; }
+    },
+
+    async _githubPut(code) {
+      var r = await fetch('/api/github-vault', {
+        method: 'POST', credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code: code })
+      });
+      if (!r.ok) throw new Error((await r.json().catch(function () { return {}; })).error || '預けられませんでした');
+    },
+
+    startGitHubLogin() {
+      if (!TT.Online.ready) { UI.toast('GitHub ログインはオンライン接続時に使えます'); return; }
+      location.href = '/api/github-start';
+    },
+
+    async finishGitHub() {
+      try {
+        var s = await this.githubStatus();
+        if (!s.loggedIn) { UI.toast('GitHub ログインを確かめられませんでした。もう一度お試しください'); return; }
+        var mine = this.savedRestoreCode();
+        if (!s.code) {
+          // はじめて：いまのアカウントを GitHub に結びつける
+          var code = mine;
+          if (!code) {
+            if (TT.Online.isLinked()) {
+              UI.toast('この端末に復元コードの控えが無いので結びつけられません。コードを発行した端末でログインしてください');
+              return;
+            }
+            code = await this.issueRestoreCode();
+          }
+          await this._githubPut(code);
+          UI.toast('GitHub（' + s.login + '）でログインしました。いまのデータはそのままです');
+        } else if (s.code === mine) {
+          UI.toast('GitHub（' + s.login + '）でログインしました');
+        } else {
+          var ok = confirm('この GitHub アカウント（' + s.login + '）には、別の THE TEN のデータがつながっています。\n\n' +
+            'そのデータに切り替えますか？\nいまこの端末で遊んでいるデータは使えなくなります。');
+          if (!ok) { UI.toast('切り替えませんでした'); return; }
+          UI.toast('切り替えています…');
+          await this.restoreFromCode(s.code);
+        }
+      } catch (e) { UI.toast(e.message); }
+      if (UI.renderRestore) UI.renderRestore(App);
+    },
+
+    async githubLogout() {
+      var r = await fetch('/api/github-vault', {
+        method: 'DELETE', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: '{}'
+      });
+      if (!r.ok) throw new Error('外せませんでした');
+    },
+
     async loginWithOAuth(kind) {
       var label = TT.OAuth.KINDS[kind].label;
       var r = await TT.Online.linkOAuth(kind);

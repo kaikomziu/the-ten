@@ -46,6 +46,7 @@ node tools/friend-sim.mjs     # フレンド登録・チャット・在席（21�
 
 | ファイル | 役割 |
 | --- | --- |
+| `api/` | GitHub ログインのサーバー機能（Vercel。Ver.8.1） |
 | `js/oauth.js` | Google・GitHub ログインの決まりごと（結びつき方・外せるか・失敗の言葉。Ver.8.1） |
 | `js/card-faces.js` | カードの印刷面（地の色と説明文）。HTML・CSS で描くためのデータ（Ver.8.1） |
 | `js/cards.js` | カードと排出枠の定義（仕様書8章・4章） |
@@ -305,24 +306,29 @@ db.collection('users').orderBy('rankedRating', 'desc').limit(100)
 
 ## GitHub でのログイン（Ver.8.1）
 
-設定画面の「ログイン（おすすめ）」から、GitHub でログインできます。Google も仕組みは入っていて、`js/oauth.js` の `ENABLED` に `'google'` を足せば画面に出ます（Firebase で Google を有効にしてから）。復元コードと同じく、データを写すのではなく**いまのアカウントに鍵を結びつける**方式です（`js/oauth.js`、Firebase への橋渡しは `online.js` の `linkOAuth`）。
+設定画面の「ログイン（おすすめ）」から GitHub でログインできます。Firebase（`theten-38361`）の設定は変えられないので、**ログインは自前のサーバー機能で行い、GitHub アカウントごとに「そのプレイヤーの復元コード」を預かる**方式にしました。データの持ち主は今までどおり Firebase のアカウントで、GitHub は「復元コードを思い出してくれる鍵」です。
 
-- ボタンを押すと、まずいまのアカウント（匿名でもよい）に `linkWithPopup` で結びつけます。この端末のデータはそのまま残ります。
-- その Google／GitHub がすでに別の THE TEN アカウントに結びついていたら（`auth/credential-already-in-use`）、そちらに切り替えるかを確認し、切り替えたら読み込み直します。別の端末でログインしていた人は、新しい端末で同じボタンを押すだけで戻れます。
-- 「外す」は、ほかに戻る方法（もう一方のログインか復元コード）が残るときだけ出します。外すと戻れなくなるのを防ぐためです。
-- 「復元コードを発行済みか」の判断は、以前の「匿名でない」から「メール/パスワードが結びついている」に変えました。Google だけでログインした人が「発行済み」と表示されないようにするためです。
+- `api/github-start.js` → GitHub の許可画面へ。`api/github-callback.js` → 戻ってきたら GitHub の番号と名前を読み、署名つき Cookie（30日、HttpOnly）に入れる。GitHub のトークンは保存しない。
+- `api/github-vault.js` → 預けた復元コードの出し入れ（GET／POST／DELETE）。
+- 保存先は Supabase（メインの `kifnzvktwbomxthzvvgy`）の `tt_gh_vault`。復元コードは **AES-256-GCM で暗号化**して入れる。表は直接読めず、合言葉を知るこのサーバーだけが関数（`tt_gh_get`／`tt_gh_put`／`tt_gh_del`）経由で読み書きする。
+- ゲーム側（`app.js` の `finishGitHub`）：
+  - 預けたコードが無い → いまのアカウントのコード（無ければ発行）を預ける。データはそのまま。
+  - 預けたコードがいまのアカウントのもの → 何もしない。
+  - 別のアカウントのもの → 切り替えるか聞いて、復元コードで入り直す。新しい端末ではボタンを押すだけで戻れる。
+  - 復元コードを作り直したら、預けたぶんも差し替える。
+- 「外す」は預けたコードを消してログインを解くだけ。データと復元コードは残る。
+- Google も仕組みは入っている（Firebase のログイン機能を使う形。`js/oauth.js` の `ENABLED` に `'google'` を足し、Firebase で Google を有効にすれば出る）。
 
-### ⚠ 使う前に：Firebase の設定（運営）
+### Vercel の環境変数（本番）
 
-Firebase コンソール（プロジェクト `theten-38361`）で次を行ってください。設定するまでは、ボタンを押すと「サーバーで有効になっていません」などの案内が出ます。
+| 名前 | 中身 |
+|---|---|
+| `GH_CLIENT_ID` / `GH_CLIENT_SECRET` | GitHub App の識別番号と秘密の文字列 |
+| `TT_SESSION_SECRET` | Cookie の署名用 |
+| `TT_VAULT_KEY` | 復元コードの暗号化の鍵（64桁の16進数）。**変えると預けたコードが全部読めなくなる** |
+| `TT_SB_SECRET` | Supabase の関数を呼ぶ合言葉（`tt_gh_config` には SHA-256 だけ置く） |
 
-1. （Google を使うときだけ）**Authentication → Sign-in method → Google** を有効にする。
-2. **GitHub** は先に GitHub で OAuth App を作ります（GitHub の Settings → Developer settings → OAuth Apps → New OAuth App）。
-   - Homepage URL：`https://the-ten-game.vercel.app`
-   - Authorization callback URL：Firebase の GitHub 設定画面に出る `https://theten-38361.firebaseapp.com/__/auth/handler`
-   - 作った App の Client ID と Client secret を、Firebase の **Sign-in method → GitHub** に貼って有効にする。
-3. **Authentication → Settings → 承認済みドメイン** に `the-ten-game.vercel.app` を足す（`localhost` は最初から入っています）。スマホで手元確認するなら、PC の IP（例 `192.168.10.11`）も足す。
-4. Google と GitHub で同じメールアドレスを使う人がいるので、**ユーザー アカウントのリンク** は既定の「同じメールアドレスで複数のアカウントを作成しない」のままでかまいません（その場合、片方でログインしたあと、もう片方を「ログイン」で結びつけられます）。
+GitHub App の戻り先（Redirect URI）は `https://the-ten-game.vercel.app/api/github-callback`。権限は何も付けない。
 
 ## Vercel への引っ越し案内（Ver.8.1）
 
