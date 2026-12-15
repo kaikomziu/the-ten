@@ -390,6 +390,7 @@
         localStorage.setItem('theten:volume', this.value);
         TT.Audio.setVolume(this.value / 100);
       };
+      $('set-lang').onchange = function () { TT.I18n.setLang(this.value); };   // 英語対応（Ver.8.4）
       $('set-bgm').onchange = function () { TT.Audio.setEnabled(this.value === 'on'); };
       $('streak-go').onclick = function () { App.startStreak(); };
       $('online-refresh').onclick = function () { UI.refreshOnline(); };

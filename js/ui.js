@@ -723,7 +723,7 @@
     var lp = TT.Level.progress(d.exp || 0);
     $('home-lv').textContent = String(lp.level);
     $('home-lv-fill').style.width = Math.round(lp.ratio * 100) + '%';
-    $('home-lv-text').textContent = lp.into + ' / ' + lp.span + ' EXP　次まで ' + (lp.span - lp.into);
+    $('home-lv-text').textContent = lp.into + ' / ' + lp.span + ' EXP　次まで ' + (lp.span - lp.into);   // 英語では型で訳す（i18n-en.js）
     // 人数は階の定義から数える。以前は「10人」と書いたままで、階を増やしても直っていなかった。
     $('home-tower-desc').textContent = TT.Tower.TOP_FLOOR + '人の挑戦者を倒して塔を登ろう！';
     var official = TT.Profile.ownedTitles().filter(function (t) { return t.official; }).length;
@@ -924,7 +924,7 @@
     });
     var en = TT.OAuth.ENABLED;
     var any = en.some(function (x) { return k[x]; });
-    var names = en.map(function (x) { return TT.OAuth.KINDS[x].label; }).concat(['ID とパスワード']).join(' か ');
+    var names = en.map(function (x) { return TT.OAuth.KINDS[x].label; }).concat(['ID とパスワード']).join(' か ');   // 「 か 」は英語で " or "（i18n-en.js）
     $('oauth-lead').textContent = !online
       ? 'ログインはオンライン接続時に使えます。'
       : any
@@ -3257,6 +3257,7 @@
     $('set-name').value = d.name;
     $('set-level').value = localStorage.getItem('theten:level') || 'normal';
     $('set-bgm').value = TT.Audio.isEnabled() ? 'on' : 'off';
+    $('set-lang').value = TT.I18n.lang;
     UI.renderRestore(App);
 
     UI.refreshOnline();
