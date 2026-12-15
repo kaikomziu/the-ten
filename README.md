@@ -303,9 +303,9 @@ db.collection('users').orderBy('rankedRating', 'desc').limit(100)
 
 体力は `js/boss.js` の `hpMax` 1か所です。検証（#165・#166・#169）は数値を直接書かず `ev.hpMax` から引くようにしたので、次に変えても検証は落ちません。
 
-## Google・GitHub でのログイン（Ver.8.1）
+## GitHub でのログイン（Ver.8.1）
 
-設定画面の「ログイン（おすすめ）」から、Google か GitHub でログインできます。復元コードと同じく、データを写すのではなく**いまのアカウントに鍵を結びつける**方式です（`js/oauth.js`、Firebase への橋渡しは `online.js` の `linkOAuth`）。
+設定画面の「ログイン（おすすめ）」から、GitHub でログインできます。Google も仕組みは入っていて、`js/oauth.js` の `ENABLED` に `'google'` を足せば画面に出ます（Firebase で Google を有効にしてから）。復元コードと同じく、データを写すのではなく**いまのアカウントに鍵を結びつける**方式です（`js/oauth.js`、Firebase への橋渡しは `online.js` の `linkOAuth`）。
 
 - ボタンを押すと、まずいまのアカウント（匿名でもよい）に `linkWithPopup` で結びつけます。この端末のデータはそのまま残ります。
 - その Google／GitHub がすでに別の THE TEN アカウントに結びついていたら（`auth/credential-already-in-use`）、そちらに切り替えるかを確認し、切り替えたら読み込み直します。別の端末でログインしていた人は、新しい端末で同じボタンを押すだけで戻れます。
@@ -316,7 +316,7 @@ db.collection('users').orderBy('rankedRating', 'desc').limit(100)
 
 Firebase コンソール（プロジェクト `theten-38361`）で次を行ってください。設定するまでは、ボタンを押すと「サーバーで有効になっていません」などの案内が出ます。
 
-1. **Authentication → Sign-in method → Google** を有効にする（サポートメールを選ぶだけ）。
+1. （Google を使うときだけ）**Authentication → Sign-in method → Google** を有効にする。
 2. **GitHub** は先に GitHub で OAuth App を作ります（GitHub の Settings → Developer settings → OAuth Apps → New OAuth App）。
    - Homepage URL：`https://the-ten-game.vercel.app`
    - Authorization callback URL：Firebase の GitHub 設定画面に出る `https://theten-38361.firebaseapp.com/__/auth/handler`

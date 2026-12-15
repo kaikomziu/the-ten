@@ -67,5 +67,8 @@
     }
   }
 
-  TT.OAuth = { KINDS: KINDS, linkedKinds: linkedKinds, canUnlink: canUnlink, explain: explain };
+  /* いま画面に出すログイン方法。Google は仕組みだけ残し、使うときにここへ足す */
+  var ENABLED = ['github'];
+
+  TT.OAuth = { KINDS: KINDS, ENABLED: ENABLED, linkedKinds: linkedKinds, canUnlink: canUnlink, explain: explain };
 })(typeof window !== 'undefined' ? window : globalThis);

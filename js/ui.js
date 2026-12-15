@@ -909,13 +909,17 @@
   UI.renderOAuth = function () {
     var online = !!TT.Online.ready;
     var k = online ? TT.Online.linkedKinds() : {};
-    var any = k.google || k.github;
+    var en = TT.OAuth.ENABLED;
+    var any = en.some(function (x) { return k[x]; });
+    var names = en.map(function (x) { return TT.OAuth.KINDS[x].label; }).join(' か ');
     $('oauth-lead').textContent = !online
       ? 'ログインはオンライン接続時に使えます。'
       : any
         ? 'ログイン済みです。ほかの端末でも同じボタンを押せば、このデータで遊べます。'
-        : 'Google か GitHub でログインしておくと、機種変更やデータが消えたときも、同じボタンを押すだけで元に戻せます。いまのデータはそのまま引き継がれます。';
+        : names + ' でログインしておくと、機種変更やデータが消えたときも、同じボタンを押すだけで元に戻せます。いまのデータはそのまま引き継がれます。';
     ['google', 'github'].forEach(function (kind) {
+      // 使わない方法は行ごと隠す（Ver.8.1 は GitHub だけ）
+      document.querySelector('.oauth-row[data-kind="' + kind + '"]').hidden = en.indexOf(kind) < 0;
       var on = !!k[kind];
       var st = $('oauth-' + kind + '-state');
       st.textContent = on ? 'ログイン済み' : '';
