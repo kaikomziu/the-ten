@@ -782,12 +782,35 @@
     '外す': 'Remove', 'ID とパスワード': 'ID & password'
   } });
 
+  /* ===================== シーズンとシーズンパス（Ver.8.7） ===================== */
+  I.add({ terms: {
+    'シーズンパス制覇': 'Season Pass Master', 'シーズンパスのプレミアムを最後まで進めた証。': 'Completed the premium Season Pass.',
+    'シーズンパス': 'Season Pass', '対戦して報酬をもらう': 'Battle to earn rewards', 'まとめて受け取る': 'Claim all',
+    '対戦するとたまります（ランクマッチ 勝ち40・負け20 ／ フリー・大会など 勝ち30・負け15 ／ CPU 勝ち20・負け10）。カオスマッチは入りません。':
+      'Earned by battling (Ranked: win 40 / loss 20; Free, tournaments, etc.: win 30 / loss 15; CPU: win 20 / loss 10). Chaos matches don\'t count.',
+    'シーズンのしくみ': 'How seasons work', 'これまでのシーズン': 'Past seasons', 'まだありません。': 'None yet.',
+    'シーズンは1か月ごと。毎月1日 0:00（日本時間）に切り替わります。': 'Each season lasts one month and changes on the 1st at 0:00 (Japan time).',
+    'ランキングはシーズンごと。そのシーズンにランクマッチをした人だけが並びます。': 'Rankings are per season. Only players who played ranked that season are listed.',
+    'シーズンが終わると、そのシーズンの最高ランクで報酬（ブロンズ◆10・シルバー◆20・ディビジョン◆30・ゴールド◆50・マスター◆80）。': 'At season end you get a reward for your best rank (Bronze ◆10, Silver ◆20, Division ◆30, Gold ◆50, Master ◆80).',
+    '次のシーズンのレートは、1500 との差が半分になります（例：2100 → 1800）。': 'Next season, your rating\'s distance from 1500 is halved (e.g. 2100 → 1800).',
+    'シーズンパスは毎シーズン 0 から。受け取り忘れた報酬は、シーズンの終わりに自動で受け取ります。': 'The pass restarts each season. Unclaimed rewards are claimed automatically at season end.',
+    'このシーズンはまだランクマッチをしていません。': 'No ranked matches this season yet.',
+    'このシーズンにランクマッチを1回でも終えると、ここに載ります。': 'Finish one ranked match this season to appear here.',
+    'プレミアム 購入済み': 'Premium owned', 'プレミアムを買う ◆': 'Buy premium ◆', 'プレミアムパスを買いました': 'Premium pass purchased',
+    'プレミアム': 'Premium', '無料': 'Free', 'シーズン終了まで': 'Season ends in', 'このシーズン': 'This season', '最終レート': 'final rating',
+    '個でプレミアムパスを買いますか？（このシーズンだけ有効です）': ' diamonds for the premium pass? (This season only)',
+    'が終わりました': ' has ended', 'が始まりました！': ' has begun!', '最高ランク': 'Best rank', 'の報酬 ◆': ' reward ◆',
+    '受け取り忘れたシーズンパスの報酬 ◆': 'Unclaimed Season Pass rewards ◆', '（1500 との差を半分にしました）': ' (distance from 1500 halved)',
+    '（最大）': ' (max)', 'パス +': 'Pass +', '最高': 'Best', 'シーズン': 'Season', 'レート': 'Rating', '次まで': 'to next'
+  } });
+
   /* ===================== 数字入りの型 ===================== */
   I.add({ patterns: [
     [/^あと\s*(\d+)\s*枚$/, '$1 more cards'],
     [/^(\d+)\s*勝\s*(\d+)\s*敗$/, '$1W $2L'],
     [/^残り\s*(\d+)\s*秒$/, '$1s left'],
     [/^Lv\.?\s*(\d+)$/, 'Lv.$1'],
+    [/^シーズン終了まで (\d+)日$/, 'Season ends in $1 days'],
     [/^(\d+) \/ (\d+) EXP\s+次まで (\d+)$/, '$1 / $2 EXP — $3 to next'],
     [/^(.+?) \((.+?)\) (.+)$/, '$1 ($2) $3']
   ] });

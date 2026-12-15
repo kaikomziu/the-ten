@@ -714,6 +714,11 @@
     var claimable = ms.normal.concat(ms.daily).filter(function (x) { return x.claimable; }).length;
     $('home-mission-state').textContent = claimable ? claimable + '件 受け取れる' : '';
     $('home-mission-state').classList.toggle('hot', !!claimable);   // 受け取れるものがあるときだけ目立たせる
+    if (d.season) {   // シーズンパス（Ver.8.7）
+      var ps = TT.Profile.passState();
+      $('home-season-state').textContent = ps.claimable ? ps.claimable + '件 受け取れる' : 'S' + ps.number + '　Lv.' + ps.level;
+      $('home-season-state').classList.toggle('hot', !!ps.claimable);
+    }
     $('home-record').textContent = d.wins + '勝' + d.losses + '敗' + (d.draws ? d.draws + '分' : '');
     var cleared = d.towerCleared || 0;
     $('home-tower-floor').textContent =
@@ -2933,6 +2938,68 @@
   };
 
   /* ================================================================== *
+   * シーズンパス（Ver.8.7）
+   * ================================================================== */
+
+  UI.renderSeason = function (ctx) {
+    var S = TT.Season, d = TT.Profile.data, st = TT.Profile.passState();
+    $('season-title').textContent = 'シーズン ' + st.number;
+    var left = st.endsAt - ctx.now();
+    var days = Math.floor(left / 86400000);
+    $('season-ends').textContent = 'シーズン終了まで ' + (days >= 2 ? days + '日' : UI.fmtDuration(left));
+
+    // ランクの状況
+    var rk = clear($('season-rank'));
+    rk.appendChild(el('div', 'season-rank-main',
+      TT.rankLabel(d.rating, d.bestMasterPosition) + '　レート ' + d.rating));
+    rk.appendChild(el('div', 'muted', (d.seasonMatches || 0)
+      ? 'このシーズン ' + (d.seasonWins || 0) + '勝 ' + (d.seasonLosses || 0) + '敗'
+        + (d.seasonDraws ? ' ' + d.seasonDraws + '分' : '') + '　最高 ' + TT.rankLabel(d.seasonPeak || d.rating)
+      : 'このシーズンはまだランクマッチをしていません。'));
+
+    // パスの進み具合
+    $('season-level').textContent = 'Lv.' + st.level + ' / ' + S.PASS.LEVELS;
+    $('season-xp').textContent = st.maxed ? '　最大' : '　次まで ' + (S.PASS.XP_PER_LEVEL - st.xpInLevel);
+    $('season-bar-fill').style.width = (st.maxed ? 100 : Math.round(100 * st.xpInLevel / S.PASS.XP_PER_LEVEL)) + '%';
+    var buy = $('season-buy');
+    buy.textContent = st.premium ? 'プレミアム 購入済み' : 'プレミアムを買う ◆' + S.PASS.PREMIUM_PRICE;
+    buy.disabled = st.premium;
+    $('season-claim-all').disabled = !st.claimable;
+
+    function cell(track, x) {
+      var c = el('div', 'season-cell ' + track + (x.claimed ? ' done' : x.claimable ? ' ready' : '')
+        + (track === 'premium' && !st.premium ? ' locked' : ''));
+      if (x.reward.title) c.appendChild(UI.titleChip(TT.Titles.normalize({ id: x.reward.title })));
+      c.appendChild(el('span', null, '◆' + x.reward.diamonds));
+      if (x.claimed) c.appendChild(el('em', null, '受取済'));
+      return c;
+    }
+    var grid = clear($('season-grid'));
+    var head = el('div', 'season-row head');
+    head.appendChild(el('span', null, 'Lv'));
+    head.appendChild(el('span', null, '無料'));
+    head.appendChild(el('span', null, 'プレミアム'));
+    grid.appendChild(head);
+    st.rows.forEach(function (r) {
+      var row = el('div', 'season-row' + (r.reached ? ' reached' : ''));
+      row.appendChild(el('span', 'season-lv', String(r.level)));
+      row.appendChild(cell('free', r.free));
+      row.appendChild(cell('premium', r.premium));
+      grid.appendChild(row);
+    });
+
+    // これまでのシーズン
+    var hist = clear($('season-history'));
+    var hs = (d.seasonHistory || []).slice().reverse();
+    if (!hs.length) hist.appendChild(el('p', 'muted', 'まだありません。'));
+    hs.forEach(function (h) {
+      hist.appendChild(el('div', 'season-hist-row',
+        'シーズン ' + S.numberOf(h.season) + '　最高 ' + TT.rankLabel(h.peak) + '　最終レート ' + h.rating
+        + '　' + h.wins + '勝 ' + h.losses + '敗'));
+    });
+  };
+
+  /* ================================================================== *
    * ルール
    * ================================================================== */
 
@@ -3020,7 +3087,8 @@
     TT.Online.fetchRanking(100).then(async function (rows) {
       var mine = null;
       for (var i = 0; i < rows.length; i++) if (rows[i].uid === TT.Online.uid) mine = i + 1;
-      if (mine === null && me.rankedMatches > 0) mine = await TT.Online.myRank(me.rating);
+      var inSeason = typeof me[TT.Season.field(me.season)] === 'number';
+      if (mine === null && inSeason) mine = await TT.Online.myRank(me.rating);
       if (mine) TT.Profile.recordRankPosition(mine).catch(function () {});
       rankCache = { rows: rows, myRank: mine, at: Date.now() };
       paintRanking(rankCache, me);
@@ -3041,7 +3109,7 @@
       note.textContent = 'まだ誰もランクマッチを終えていません。最初の一人になりましょう。';
       return;
     }
-    note.textContent = 'ランクマッチ参加者 上位 ' + rows.length + ' 人 / '
+    note.textContent = 'シーズン ' + TT.Season.numberOf(me.season) + '　上位 ' + rows.length + ' 人 / '
       + UI.fmtClock(cache.at) + ' 時点';
 
     rows.forEach(function (r, i) {
@@ -3052,14 +3120,14 @@
 
     // 上位に載っていないときの自分の扱い
     selfBox.hidden = false;
-    if (!me.rankedMatches) {
+    if (typeof me[TT.Season.field(me.season)] !== 'number') {
       selfBox.appendChild(UI.el('p', 'muted',
-        'ランクマッチを1回でも終えると、ここに載ります。'));
+        'このシーズンにランクマッチを1回でも終えると、ここに載ります。'));
       return;
     }
     selfBox.appendChild(rankRow(cache.myRank, {
-      name: me.name, rating: me.rating, wins: me.wins, losses: me.losses,
-      draws: me.draws, ranked: me.rankedMatches,
+      name: me.name, rating: me.rating, wins: me.seasonWins || 0, losses: me.seasonLosses || 0,
+      draws: me.seasonDraws || 0, ranked: me.rankedMatches,
       title: TT.Profile.equippedTitle()     // 上位に載らない自分の行にも二つ名を出す
     }, true));
   }
@@ -3323,6 +3391,16 @@
           ? 'レベルアップ！ Lv.' + o.exp.levelBefore + ' → Lv.' + o.exp.levelAfter
           : 'Lv.' + o.exp.levelAfter));
         sh.appendChild(ex);
+      }
+      // シーズンパス（Ver.8.7）
+      if (o.pass) {
+        var maxed = o.pass.after >= TT.Season.PASS.LEVELS;
+        var pp = el('p', 'result-exp' + (o.pass.up ? ' up' : ''));
+        pp.appendChild(el('span', 'result-exp-gain', 'パス +' + o.pass.gained));
+        pp.appendChild(el('span', null, o.pass.up
+          ? 'シーズンパス Lv.' + o.pass.before + ' → Lv.' + o.pass.after
+          : 'シーズンパス Lv.' + o.pass.after + (maxed ? '（最大）' : '')));
+        sh.appendChild(pp);
       }
       // ボスバトル（Ver.7.2）
       if (o.boss) {

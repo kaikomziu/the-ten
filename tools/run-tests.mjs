@@ -18,7 +18,7 @@ globalThis.localStorage = (() => {
   };
 })();
 
-for (const f of ['cards.js', 'rng.js', 'engine.js', 'titles.js', 'tournament.js', 'minigames.js', 'market.js', 'admin.js', 'shared-decks.js', 'restore-code.js', 'oauth.js', 'board.js', 'level.js', 'ai.js', 'boss.js', 'boss-store.js', 'profile.js', 'tests.js']) {
+for (const f of ['cards.js', 'rng.js', 'engine.js', 'titles.js', 'tournament.js', 'minigames.js', 'market.js', 'admin.js', 'shared-decks.js', 'restore-code.js', 'oauth.js', 'board.js', 'level.js', 'season.js', 'ai.js', 'boss.js', 'boss-store.js', 'profile.js', 'tests.js']) {
   const src = fs.readFileSync(path.join(root, 'js', f), 'utf8');
   (0, eval)(src);
 }

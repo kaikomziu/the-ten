@@ -257,19 +257,24 @@
      * 自動インデックスだけで両立できる（複合インデックスの追加が要らない）。
      */
     async fetchRanking(limit) {
+      // シーズンごとの欄（Ver.8.7）。そのシーズンに遊んだ人だけが持つので、ほかの人は自然に外れる
+      var season = TT.Profile.data.season || TT.Season.idOf(Date.now());
+      var key = TT.Season.field(season);
       var snap = await this.db.collection('users')
-        .orderBy('rankedRating', 'desc').limit(limit || 100).get();
+        .orderBy(key, 'desc').limit(limit || 100).get();
       var rows = [];
       snap.forEach(function (doc) {
         var v = doc.data();
-        if (!v || typeof v.rankedRating !== 'number' || !v.name) return;
-        if (!v.rankedMatches) return;
+        if (!v || typeof v[key] !== 'number' || !v.name) return;
+        var same = v.season === season;   // 勝敗はこのシーズンのもの（まだ切り替わっていない人は通算）
         rows.push({
-          uid: doc.id, name: v.name, rating: v.rankedRating,
+          uid: doc.id, name: v.name, rating: v[key],
           // 二つ名（Ver.3.11）。持ち物はもう読んでいるので、追加の読み取りは要らない
           title: TT.Titles.equippedFrom(v),
-          wins: v.wins || 0, losses: v.losses || 0, draws: v.draws || 0,
-          ranked: v.rankedMatches
+          wins: same ? (v.seasonWins || 0) : (v.wins || 0),
+          losses: same ? (v.seasonLosses || 0) : (v.losses || 0),
+          draws: same ? (v.seasonDraws || 0) : (v.draws || 0),
+          ranked: v.rankedMatches || 1
         });
       });
       return rows;
@@ -281,7 +286,8 @@
      */
     async myRank(rating) {
       try {
-        var q = this.db.collection('users').where('rankedRating', '>', rating);
+        var key = TT.Season.field(TT.Profile.data.season || TT.Season.idOf(Date.now()));
+        var q = this.db.collection('users').where(key, '>', rating);
         if (typeof q.count !== 'function') return null;
         var agg = await q.count().get();
         return agg.data().count + 1;

@@ -2773,6 +2773,55 @@
     eq(TT.CHAOS_IDS.every(function (id) { return TT.isChaosCard(id); }), true, 'すべてカオス印がある');
   });
 
+  test('#186 シーズン — 月ごとの切り替え・レートの持ち越し・パスの報酬（Ver.8.7）', async function () {
+    var S = TT.Season;
+    // 日本時間で月が決まる（UTC 11/30 15:00 は日本の 12/1 0:00）
+    eq(S.idOf(Date.UTC(2026, 10, 30, 14, 59)), '2026-11', '日本時間の 11/30 23:59 は11月');
+    eq(S.idOf(Date.UTC(2026, 10, 30, 15, 0)), '2026-12', '日本時間の 12/1 0:00 は12月');
+    eq(S.numberOf('2026-12'), 1, '2026年12月がシーズン1');
+    eq(S.numberOf('2027-01'), 2, '年をまたいでも数える');
+    eq(S.endsAt('2026-12'), Date.UTC(2026, 11, 31, 15, 0), '終わりは1月1日 0:00 日本時間');
+    eq(S.field('2026-12'), 'sr_202612', 'ランキングの欄');
+    eq(S.softReset(2100), 1800, '1500 との差を半分に');
+    eq(S.softReset(1400), 1400, '1500 以下はそのまま');
+    eq(S.xpFor('ranked', 'win', true), 40, 'ランク勝ち');
+    eq(S.xpFor('cpu', 'lose', false), 10, 'CPU 負け');
+
+    // 保存の流れ（手元の保存先を使わず、仮の入れ物で）
+    var saved = null;
+    var mem = { load: async function () { return saved; }, save: async function (d) { saved = JSON.parse(JSON.stringify(d)); }, now: async function () { return Date.UTC(2026, 11, 10); } };
+    await TT.Profile.init(mem);
+    var d = TT.Profile.data;
+    eq(d.season, '2026-12', 'はじめは今のシーズン');
+    d.rating = 1500;
+    await TT.Profile.recordResult('win', 'ranked', 1500, {});
+    eq(typeof d.sr_202612, 'number', 'ランクマッチでシーズンの欄に載る');
+    eq(d.seasonWins, 1, 'シーズンの勝ち');
+    d.rating = 1960; d.seasonPeak = 1960;               // ゴールド3
+    TT.Profile.gainPassXp(350);                          // Lv.3
+    eq(TT.Profile.passState().level, 3, 'パスのレベル');
+    eq(TT.Profile.passState().claimable, 3, '無料の3つが受け取れる');
+    var dia = d.diamonds;
+    var end = TT.Profile.rolloverSeason(Date.UTC(2027, 0, 5));
+    eq(end.endGift, 50, 'ゴールドの終了報酬');
+    eq(end.passDiamonds, 9, '受け取り忘れた無料報酬（3×3）');
+    eq(d.diamonds, dia + 59, 'ダイヤが入る');
+    eq(d.rating, 1730, 'レートは差の半分');
+    eq(d.season, '2027-01', '次のシーズン');
+    eq(d.passXp, 0, 'パスは 0 から');
+    eq(d.seasonHistory.length, 1, '記録が残る');
+    eq(TT.Profile.rolloverSeason(Date.UTC(2027, 0, 6)), null, '同じ月ではもう切り替えない');
+
+    // プレミアム
+    d.diamonds = 100;
+    await TT.Profile.buyPassPremium();
+    eq(d.passPremium, true, 'プレミアムを買える');
+    TT.Profile.gainPassXp(9999);
+    var got = await TT.Profile.claimPassAll();
+    eq(got.diamonds, 16 * 3 + 4 * 10 + 20 * 7, '20レベル分の報酬');
+    eq(TT.Profile.hasTitle('t_season_pass'), true, '最後に二つ名');
+  });
+
   async function runTests(report) {
     var out = [], pass = 0, fail = 0;
     for (var i = 0; i < CASES.length; i++) {

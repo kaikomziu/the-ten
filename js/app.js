@@ -80,6 +80,19 @@
                  '入ったので、また使えるようになりました。'
         });
       }
+      if (res.seasonEnd) {
+        var se = res.seasonEnd;
+        var lines = [];
+        if (se.played) lines.push('最高ランク ' + TT.rankLabel(se.peak) + ' の報酬 ◆' + se.endGift);
+        if (se.passDiamonds) lines.push('受け取り忘れたシーズンパスの報酬 ◆' + se.passDiamonds);
+        lines.push('レート ' + se.ratingBefore + ' → ' + se.ratingAfter + '（1500 との差を半分にしました）');
+        notices.push({
+          title: 'シーズン ' + TT.Season.numberOf(se.prev) + ' が終わりました',
+          body: 'シーズン ' + TT.Season.numberOf(se.next) + ' が始まりました！',
+          steps: lines,
+          extra: '所持ダイヤ ◆' + TT.Profile.data.diamonds
+        });
+      }
       if (res.revengeGift) {
         notices.push({
           title: 'お知らせ',
@@ -212,6 +225,7 @@
       if (name === 'collection') UI.renderCollection();
       if (name === 'pack') UI.renderPack(App);
       if (name === 'mission') UI.renderMissions(App);
+      if (name === 'season') UI.renderSeason(App);       // Ver.8.7
       if (name === 'ranking') UI.renderRanking(App);
       if (name === 'friends') UI.renderFriends(App);
       if (name !== 'chat') UI.stopChat();   // チャットの購読は画面を離れたら止める
@@ -357,6 +371,23 @@
       };
 
       /* ミッション */
+      // シーズンパス（Ver.8.7）
+      $('season-claim-all').onclick = async function () {
+        var got = await TT.Profile.claimPassAll();
+        UI.toast(UI.gotText(got.diamonds, got.titles));
+        self.syncTop();
+        UI.renderSeason(self);
+      };
+      $('season-buy').onclick = async function () {
+        var price = TT.Season.PASS.PREMIUM_PRICE;
+        if (!confirm('ダイヤ ' + price + ' 個でプレミアムパスを買いますか？（このシーズンだけ有効です）')) return;
+        try {
+          await TT.Profile.buyPassPremium();
+          UI.toast('プレミアムパスを買いました');
+          self.syncTop();
+          UI.renderSeason(self);
+        } catch (e) { UI.toast(e.message || String(e)); }
+      };
       $('mission-claim-all').onclick = async function () {
         var got = await TT.Profile.claimAll();
         UI.toast(UI.gotText(got.diamonds, got.titles));
@@ -1713,6 +1744,8 @@
       // 経験値（Ver.3.12）。数え方は連勝と同じで、フレンドマッチは入らない。
       // この下の recordResult が保存するので、勝敗と同じ1回の保存にまとめて入る
       var expGain = chaos ? null : TT.Profile.gainExp(TT.Level.forMatch(o.mode, outcome, pvp));
+      // シーズンパス（Ver.8.7）。経験値と同じく、下の recordResult の保存にまとめて入る
+      var passGain = chaos ? null : TT.Profile.gainPassXp(TT.Season.xpFor(o.mode, outcome, pvp));
       // ボスバトル（Ver.7.2）。勝っていれば体力を1削る
       var boss = o.mode === 'boss' ? await this.recordBossResult(outcome) : null;
       var rec = chaos ? null : await TT.Profile.recordResult(
@@ -1788,6 +1821,7 @@
         ratingDelta: o.mode === 'ranked' ? rec.ratingDelta : null,
         protectedLoss: o.mode === 'ranked' && rec.protectedLoss,
         exp: (expGain && expGain.amount) ? expGain : null,
+        pass: passGain && passGain.gained ? passGain : null,
         note: chaos ? 'カオスマッチの結果は、勝敗にもミッションにも記録されません。' : null,
         boss: boss && boss.amount ? boss : null,
         ratingAfter: TT.Profile.data.rating,

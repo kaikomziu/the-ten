@@ -119,6 +119,7 @@
   <h2 class="home-sec"><span>集める・育てる</span></h2>
   <nav class="home-menu">
     <button data-go="collection"><span class="menu-text"><span class="menu-name">カード鑑賞</span><small class="menu-desc">集めたカードをながめる</small></span><em id="home-collect-state">0 / 19</em></button>
+    <button data-go="season"><span class="menu-text"><span class="menu-name">シーズンパス</span><small class="menu-desc">対戦して報酬をもらう</small></span><em id="home-season-state">—</em></button>
     <button data-go="mission"><span class="menu-text"><span class="menu-name">ミッション</span><small class="menu-desc">達成してダイヤをもらう</small></span><em id="home-mission-state">—</em></button>
     <button data-go="shop"><span class="menu-text"><span class="menu-name">ショップ</span><small class="menu-desc">ダイヤで二つ名を買う</small></span><em id="home-shop-state">—</em></button>
     <button data-go="minigames"><span class="menu-text"><span class="menu-name">ミニゲーム</span><small class="menu-desc">ちょっとした息抜きゲーム</small></span><em id="home-mini-state">—</em></button>
@@ -536,6 +537,35 @@
   </div>
 </section>
 
+<!-- ========================= シーズンパス（Ver.8.7） ========================= -->
+<section class="screen" id="screen-season" hidden>
+  <div class="pane">
+    <div class="pane-head">
+      <h2 id="season-title">シーズン</h2>
+      <button class="primary small" id="season-claim-all">まとめて受け取る</button>
+    </div>
+    <p class="muted" id="season-ends"></p>
+    <div class="season-rank" id="season-rank"></div>
+    <div class="season-pass-head">
+      <div><strong id="season-level">Lv.0</strong><span class="muted" id="season-xp"></span></div>
+      <button class="ghost small" id="season-buy"></button>
+    </div>
+    <div class="season-bar"><i id="season-bar-fill"></i></div>
+    <p class="muted small-note">対戦するとたまります（ランクマッチ 勝ち40・負け20 ／ フリー・大会など 勝ち30・負け15 ／ CPU 勝ち20・負け10）。カオスマッチは入りません。</p>
+    <div class="season-grid" id="season-grid"></div>
+    <h3 class="sub">シーズンのしくみ</h3>
+    <ul class="season-rules">
+      <li>シーズンは1か月ごと。毎月1日 0:00（日本時間）に切り替わります。</li>
+      <li>ランキングはシーズンごと。そのシーズンにランクマッチをした人だけが並びます。</li>
+      <li>シーズンが終わると、そのシーズンの最高ランクで報酬（ブロンズ◆10・シルバー◆20・ディビジョン◆30・ゴールド◆50・マスター◆80）。</li>
+      <li>次のシーズンのレートは、1500 との差が半分になります（例：2100 → 1800）。</li>
+      <li>シーズンパスは毎シーズン 0 から。受け取り忘れた報酬は、シーズンの終わりに自動で受け取ります。</li>
+    </ul>
+    <h3 class="sub">これまでのシーズン</h3>
+    <div class="season-history" id="season-history"></div>
+  </div>
+</section>
+
 <!-- ========================= ルール ========================= -->
 <section class="screen" id="screen-rules" hidden>
   <div class="pane">
@@ -726,6 +756,7 @@
 <script src="js/oauth.js"></script>
 <script src="js/tower.js"></script>
 <script src="js/titles.js"></script>
+<script src="js/season.js"></script>
 <script src="js/tournament.js"></script>
 <script src="js/tournament-store.js"></script>
 <script src="js/minigames.js"></script>

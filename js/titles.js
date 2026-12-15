@@ -37,7 +37,9 @@
     // Ver.4.3
     { id: 't_tourney_host',     text: '大会運営',         note: '大会を主催した証。' },
     // Ver.7.6
-    { id: 't_boss_hunter',      text: 'ボスハンター',     note: 'ボスバトルでボスの体力を削った証。' }
+    { id: 't_boss_hunter',      text: 'ボスハンター',     note: 'ボスバトルでボスの体力を削った証。' },
+    // Ver.8.7
+    { id: 't_season_pass',      text: 'シーズンパス制覇', note: 'シーズンパスのプレミアムを最後まで進めた証。' }
   ];
 
   // 公式の二つ名はすべてここから引く。売り物かどうかは price の有無で分かる。

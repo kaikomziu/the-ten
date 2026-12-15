@@ -119,6 +119,14 @@
       rankedMatches: 0,
       peakRating: 1500,          // 一度上がったランクは落ちても記録に残す
       bestMasterPosition: 0,     // マスター内の最高順位（0 は未到達）
+      // シーズン（Ver.8.7）。season は 'YYYY-MM'。null は「まだ切り替えを一度もしていない」
+      season: null,
+      seasonMatches: 0, seasonWins: 0, seasonLosses: 0, seasonDraws: 0,
+      seasonPeak: 1500,          // このシーズンで一番高かったレート（終了報酬に使う）
+      seasonHistory: [],         // 終わったシーズンの記録 {season, rating, peak, matches, wins, losses}
+      passXp: 0,                 // シーズンパスの経験値
+      passPremium: false,        // プレミアムを買ったか
+      passClaimed: { free: {}, premium: {} },
       shutoutWins: 0,            // 相手に1ポイントも渡さず勝った回数
       zeroDeckWins: 0,           // 最弱の0 を2枚入れたデッキでの勝利数
       towerCleared: 0,           // タワーで突破済みの最上階（0 は未突破。Ver.3.0）
@@ -201,11 +209,13 @@
       var retired = this.retireCards();        // Ver.3.4 第三弾の配布終了
       var fresh = !loaded;
       var revengeGift = this.grantRevengeGift();   // Ver.7.1 第五弾の記念ダイヤ
-      this.rolloverDaily(await this.backend.now());
+      var nowMs = await this.backend.now();
+      var seasonEnd = this.rolloverSeason(nowMs);   // Ver.8.7
+      this.rolloverDaily(nowMs);
       this.data.missions.daily.login = 1;      // ログインミッションの達成
       await this.commit();
       this.emit();
-      return { fresh: fresh, retiredNotice: retired, revengeGift: revengeGift };
+      return { fresh: fresh, retiredNotice: retired, revengeGift: revengeGift, seasonEnd: seasonEnd };
     },
 
     async commit() { await this.backend.save(this.data); this.emit(); },
@@ -334,6 +344,13 @@
         this.data.rankedMatches += 1;
         this.data.rankedRating = this.data.rating;   // ランキングの並べ替えキー
         if (this.data.rating > (this.data.peakRating || 0)) this.data.peakRating = this.data.rating;
+        // シーズンの記録（Ver.8.7）。ランキングはこのシーズンの欄で並べる
+        this.data.seasonMatches = (this.data.seasonMatches || 0) + 1;
+        if (outcome === 'win') this.data.seasonWins = (this.data.seasonWins || 0) + 1;
+        else if (outcome === 'lose') this.data.seasonLosses = (this.data.seasonLosses || 0) + 1;
+        else this.data.seasonDraws = (this.data.seasonDraws || 0) + 1;
+        if (this.data.rating > (this.data.seasonPeak || 0)) this.data.seasonPeak = this.data.rating;
+        if (this.data.season) this.data[TT.Season.field(this.data.season)] = this.data.rating;
         delta = this.data.rating - before;
       }
       await this.commit();
@@ -395,6 +412,119 @@
     /* ---------------- レベル（Ver.3.12） ---------------- */
 
     /** 経験値を足す。保存は呼び出し側がまとめて行う（1回の出来事で2回保存しない） */
+    /* ---------------- シーズン（Ver.8.7） ---------------- */
+
+    /**
+     * 開いたときに呼ぶ。シーズンが変わっていたら、前のシーズンを締めて新しく始める。
+     * はじめての人（season が null）は締めずに今のシーズンから始める。
+     * 締めたときだけ、お知らせ用の中身を返す。
+     */
+    rolloverSeason(nowMs) {
+      var S = TT.Season, d = this.data, cur = S.idOf(nowMs);
+      if (d.season === cur) return null;
+      if (!d.season) {
+        // Ver.8.7 より前から遊んでいる人は、いまのレートのままシーズン1 のランキングに載せる
+        d.season = cur;
+        d.seasonPeak = d.rating;
+        if (d.rankedMatches > 0) d[S.field(cur)] = d.rating;
+        return null;
+      }
+      var prev = d.season;
+      // 受け取り忘れたパスの報酬は、締めるときにまとめて渡す
+      var pass = this._claimPassAll();
+      var played = (d.seasonMatches || 0) > 0;
+      var endGift = played ? S.endReward(d.seasonPeak || d.rating) : 0;
+      d.diamonds += endGift;
+      var entry = {
+        season: prev, rating: d.rating, peak: d.seasonPeak || d.rating,
+        matches: d.seasonMatches || 0, wins: d.seasonWins || 0, losses: d.seasonLosses || 0
+      };
+      d.seasonHistory = (d.seasonHistory || []).concat([entry]).slice(-24);
+      var before = d.rating;
+      d.rating = S.softReset(d.rating);
+      if (d.rankedMatches > 0) d.rankedRating = d.rating;
+      d.season = cur;
+      d.seasonMatches = 0; d.seasonWins = 0; d.seasonLosses = 0; d.seasonDraws = 0;
+      d.seasonPeak = d.rating;
+      d.passXp = 0; d.passPremium = false; d.passClaimed = { free: {}, premium: {} };
+      return {
+        prev: prev, next: cur, played: played, endGift: endGift,
+        passDiamonds: pass.diamonds, passTitle: pass.titles.length > 0,
+        ratingBefore: before, ratingAfter: d.rating, peak: entry.peak
+      };
+    },
+
+    /** パスの経験値を足す。上がったレベルを返す（保存は呼び出し側の commit でまとめて） */
+    gainPassXp(amount) {
+      var S = TT.Season;
+      var before = S.levelOf(this.data.passXp);
+      this.data.passXp = Math.min((this.data.passXp || 0) + (amount || 0), S.PASS.LEVELS * S.PASS.XP_PER_LEVEL);
+      var after = S.levelOf(this.data.passXp);
+      return { gained: amount, before: before, after: after, up: after > before };
+    },
+
+    /** パスの状態。画面に出す1レベルごとの報酬と、受け取れるかどうか */
+    passState() {
+      var S = TT.Season, d = this.data;
+      var lv = S.levelOf(d.passXp);
+      var cl = d.passClaimed || { free: {}, premium: {} };
+      var rows = [];
+      for (var i = 1; i <= S.PASS.LEVELS; i++) {
+        var f = S.reward('free', i), p = S.reward('premium', i);
+        rows.push({
+          level: i, reached: lv >= i,
+          free: { reward: f, claimed: !!(cl.free || {})[i], claimable: lv >= i && !(cl.free || {})[i] },
+          premium: { reward: p, claimed: !!(cl.premium || {})[i],
+                     claimable: d.passPremium && lv >= i && !(cl.premium || {})[i] }
+        });
+      }
+      var claimable = rows.filter(function (r) { return r.free.claimable || r.premium.claimable; }).length;
+      return {
+        season: d.season, number: S.numberOf(d.season), endsAt: S.endsAt(d.season),
+        level: lv, xp: d.passXp || 0, xpInLevel: (d.passXp || 0) % S.PASS.XP_PER_LEVEL,
+        maxed: lv >= S.PASS.LEVELS, premium: !!d.passPremium, rows: rows, claimable: claimable
+      };
+    },
+
+    /** 受け取れる報酬をすべて渡す（保存はしない） */
+    _claimPassAll() {
+      var S = TT.Season, d = this.data;
+      var st = this.passState(), got = { diamonds: 0, titles: [] };
+      d.passClaimed = d.passClaimed || { free: {}, premium: {} };
+      d.passClaimed.free = d.passClaimed.free || {};
+      d.passClaimed.premium = d.passClaimed.premium || {};
+      var self = this;
+      st.rows.forEach(function (r) {
+        ['free', 'premium'].forEach(function (t) {
+          if (!r[t].claimable) return;
+          d.passClaimed[t][r.level] = true;
+          got.diamonds += r[t].reward.diamonds || 0;
+          if (r[t].reward.title && !self.hasTitle(r[t].reward.title)) {
+            d.titles.push({ id: r[t].reward.title });
+            if (!d.titleId) d.titleId = r[t].reward.title;
+            got.titles.push(TT.Titles.normalize({ id: r[t].reward.title }));
+          }
+        });
+      });
+      d.diamonds += got.diamonds;
+      return got;
+    },
+
+    async claimPassAll() {
+      var got = this._claimPassAll();
+      await this.commit();
+      return got;
+    },
+
+    async buyPassPremium() {
+      var price = TT.Season.PASS.PREMIUM_PRICE;
+      if (this.data.passPremium) throw new Error('すでに持っています');
+      if (this.data.diamonds < price) throw new Error('ダイヤが足りません（' + price + '個必要）');
+      this.data.diamonds -= price;
+      this.data.passPremium = true;
+      await this.commit();
+    },
+
     gainExp(amount) {
       var g = TT.Level.gain(this.data.exp || 0, amount);
       this.data.exp = g.after;
