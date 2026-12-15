@@ -135,7 +135,13 @@
       var latest = active[active.length - 1];
       $('home-ver').textContent = TT.VERSION + '　' + latest.name;
 
-      $('boot').hidden = true;
+      // ロード画面はすっと消す（Ver.8.1）。動きを減らす設定の人にはすぐ消す
+      var boot = $('boot');
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) boot.hidden = true;
+      else {
+        boot.classList.add('leaving');
+        setTimeout(function () { boot.hidden = true; }, 620);
+      }
       $('topbar').hidden = false;
       $('main').hidden = false;
       this.show('home');
@@ -171,6 +177,8 @@
       // ホームへ戻る道を、どの画面でも上に出す（Ver.8.1）。対戦中は押し間違えないよう出さない
       $('home-back').hidden = name === 'home' || name === 'match' || name === 'matching';
 
+      // ホームの登場演出は起動直後だけ。2回目からは短くして待たせない（Ver.8.1）
+      if (name === 'home') { target.classList.toggle('quick', !!this.homeShown); this.homeShown = true; }
       if (name === 'home') UI.renderHome(App);
       if (name === 'deck') UI.renderDeck(App);
       if (name === 'tower') UI.renderTower(App);

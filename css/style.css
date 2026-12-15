@@ -2066,3 +2066,100 @@ input[type=range] { accent-color: var(--you); }
 .home-menu .menu-name { grid-area: name; }
 .menu-desc { grid-area: desc; }
 .home-menu em { grid-area: state; }
+
+/* ============================ 動き（Ver.8.1） ============================
+   どれも「速く出て、ゆっくり止まる」曲線にそろえる。動きを減らす設定の人には出さない。 */
+:root {
+  --ease-out: cubic-bezier(.22, 1, .36, 1);        /* すっと止まる */
+  --ease-spring: cubic-bezier(.34, 1.56, .64, 1);  /* 少し行きすぎて戻る */
+  --ease-in-out: cubic-bezier(.65, 0, .35, 1);
+}
+
+/* ---- ロード画面 ---- */
+.boot { overflow: hidden; transition: opacity .55s var(--ease-out), visibility .55s; }
+.boot-glow {
+  position: absolute; inset: -20%; pointer-events: none;
+  background:
+    radial-gradient(40% 40% at 42% 50%, rgba(91, 156, 255, .22), transparent 70%),
+    radial-gradient(40% 40% at 58% 50%, rgba(242, 86, 156, .18), transparent 70%);
+  animation: bootGlow 3.2s var(--ease-in-out) infinite alternate;
+}
+@keyframes bootGlow { from { transform: scale(.9) rotate(-4deg); opacity: .6; } to { transform: scale(1.08) rotate(4deg); opacity: 1; } }
+.boot-mark { display: flex; }
+.boot-mark span { display: inline-block; animation: bootDigit .9s var(--ease-spring) both; }
+.boot-mark span:first-child { color: var(--you); animation-name: bootDigitL; }
+.boot-mark span:last-child  { color: var(--foe); animation-name: bootDigitR; animation-delay: .08s; }
+@keyframes bootDigitL { from { opacity: 0; transform: translateX(-60%) scale(.6); filter: blur(8px); } }
+@keyframes bootDigitR { from { opacity: 0; transform: translateX(60%) scale(.6); filter: blur(8px); } }
+.boot-mark::after { animation: sweep 1.8s var(--ease-in-out) .5s infinite; }
+.boot-name {
+  margin: .2rem 0 0; font-weight: 700; letter-spacing: .5em; font-size: .8rem; color: var(--ink);
+  animation: bootName 1s var(--ease-out) .35s both;
+}
+@keyframes bootName { from { opacity: 0; letter-spacing: 1.2em; } }
+.boot p#boot-msg { animation: fadeUp .6s var(--ease-out) .6s both; }
+.boot.leaving { opacity: 0; visibility: hidden; }
+.boot.leaving .boot-mark { transition: transform .55s var(--ease-out); transform: scale(1.35); }
+
+/* ---- 共通の出かた ---- */
+@keyframes fadeUp { from { opacity: 0; transform: translateY(14px); } }
+@keyframes fadeIn { from { opacity: 0; } }
+.screen { animation: fadeIn .35s var(--ease-out); }
+.screen > .pane { animation: fadeUp .5s var(--ease-out) both; }
+
+/* ---- ホームのロゴ ---- */
+.home-title .ht-word { display: inline-block; animation: titleIn 1s var(--ease-out) both; }
+.home-title .ht-word + .ht-word { animation-delay: .12s; }
+@keyframes titleIn { from { opacity: 0; transform: translateY(.35em) skewY(4deg); filter: blur(10px); letter-spacing: .25em; } }
+.home-title::after { transform-origin: left; animation: lineGrow 1.1s var(--ease-out) .35s both; }
+@keyframes lineGrow { from { transform: scaleX(0); } }
+.home-ver, .home-level { animation: fadeUp .7s var(--ease-out) .45s both; }
+.home-level { animation-delay: .55s; }
+
+/* ---- ホームのタイル：上から順に流れて出る ---- */
+#screen-home .core-tile,
+#screen-home .home-sec,
+#screen-home .mode,
+#screen-home .home-menu button { animation: fadeUp .6s var(--ease-out) both; }
+#screen-home .core-tile:nth-child(1) { animation-delay: .55s; }
+#screen-home .core-tile:nth-child(2) { animation-delay: .62s; }
+#screen-home .home-sec { animation-delay: .7s; }
+/* ボスバトルの光る演出は、出たあとに続ける */
+#screen-home .mode.event { animation: fadeUp .6s var(--ease-out) .72s both, eventPulse 2.4s ease-in-out 1.4s infinite; }
+#screen-home .mode:nth-child(1), #screen-home .home-menu button:nth-child(1) { animation-delay: .72s; }
+#screen-home .mode:nth-child(2), #screen-home .home-menu button:nth-child(2) { animation-delay: .77s; }
+#screen-home .mode:nth-child(3), #screen-home .home-menu button:nth-child(3) { animation-delay: .82s; }
+#screen-home .home-menu button:nth-child(4) { animation-delay: .87s; }
+#screen-home .home-menu button:nth-child(5) { animation-delay: .92s; }
+
+/* ---- 押したときの手ごたえ ---- */
+button { transition: transform .18s var(--ease-out), background .2s var(--ease-out), border-color .2s var(--ease-out), box-shadow .25s var(--ease-out), opacity .2s; }
+button:active:not(:disabled) { transform: scale(.97); }
+.core-tile { transition: transform .35s var(--ease-spring), box-shadow .35s var(--ease-out); }
+.core-tile:hover { transform: translateY(-4px); }
+.mode, .home-menu button { transition: transform .3s var(--ease-out), background .2s, border-color .2s; }
+.mode:hover:not(:disabled), .home-menu button:hover { transform: translateX(3px); }
+.mode::before, .home-menu button::before { transition: top .3s var(--ease-out), bottom .3s var(--ease-out), background .2s; }
+.home-menu button:hover::before { top: 8px; bottom: 8px; background: var(--you); }
+.brand-mark { transition: transform .45s var(--ease-spring); }
+.brand:hover .brand-mark { transform: rotate(-8deg) scale(1.08); }
+
+/* ---- お知らせ・確認の小窓 ---- */
+.overlay:not([hidden]) { animation: fadeIn .3s var(--ease-out); }
+.sheet { animation: sheetIn .45s var(--ease-spring); }
+@keyframes sheetIn { from { opacity: 0; transform: translateY(18px) scale(.96); } }
+
+/* ---- 対戦：出したカードが場に置かれる ---- */
+.clash .slot > .card { animation: cardDrop .45s var(--ease-spring); }
+@keyframes cardDrop { from { opacity: 0; transform: translateY(-14px) scale(.9) rotate(-3deg); } }
+.match-hint.on { animation: fadeUp .35s var(--ease-out); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; animation-delay: 0s !important; transition-duration: .01ms !important; }
+}
+.boot > :not(.boot-glow) { position: relative; }
+#screen-home.quick .ht-word, #screen-home.quick .home-title::after,
+#screen-home.quick .home-ver, #screen-home.quick .home-level { animation: none; }
+#screen-home.quick .core-tile, #screen-home.quick .home-sec,
+#screen-home.quick .mode, #screen-home.quick .home-menu button { animation-duration: .4s; animation-delay: 0s; }
+#screen-home.quick .mode.event { animation: fadeUp .4s var(--ease-out) both, eventPulse 2.4s ease-in-out .6s infinite; }
