@@ -599,6 +599,7 @@
       $('friend-go').onclick = function () {
         var w = $('friend-word').value.trim();
         if (!w) return UI.toast('あいことばを入れてください');
+        self._friendSelectMs = (+$('friend-time').value || 30) * 1000;   // Ver.8.9
         self.startOnline('friend', w);
       };
     },
@@ -1651,6 +1652,8 @@
       try {
         found = await TT.Online.findMatch({
           mode: mode, word: word,
+          // 制限時間はフレンドマッチだけ（大会は決まりどおり 30 秒）。Ver.8.9
+          selectMs: mode === 'friend' && !this.pendingTourney ? this._friendSelectMs || null : null,
           name: TT.Profile.data.name,
           rating: TT.Profile.data.rating,
           onStatus: function (s) {
@@ -1666,13 +1669,13 @@
       if (!found) return this.show('home');
 
       var transport = new TT.OnlineTransport({
-        matchId: found.matchId, seat: found.seat,
+        matchId: found.matchId, seat: found.seat, selectMs: found.selectMs,
         opponent: found.opponent, myName: TT.Profile.data.name,
         myTitle: TT.Profile.equippedTitle(),       // 相手の二つ名は found.opponent.title に入っている
         myRating: TT.Profile.data.rating           // 相手のレートは found.opponent.rating
       });
       await this.runMatch({
-        transport: transport, mySeat: found.seat, mode: mode,
+        transport: transport, mySeat: found.seat, mode: mode, selectMs: found.selectMs,
         opponentRating: found.opponent.rating,
         deck: chaosDeck || null,
         back: mode === 'chaos' ? 'chaos' : undefined,
@@ -1688,7 +1691,8 @@
         onQuit: function () { App.confirmQuit(); }
       });
       this.view = view;
-      this.runner = new TT.MatchRunner({ transport: o.transport, mode: o.mode, ui: view.hooks() });
+      this.runner = new TT.MatchRunner({ transport: o.transport, mode: o.mode, ui: view.hooks(), selectMs: o.selectMs });
+      if (o.selectMs && o.selectMs !== TT.SELECT_MS) view.log('制限時間 ' + Math.round(o.selectMs / 1000) + ' 秒');
       this.show('match');
 
       var result = null;

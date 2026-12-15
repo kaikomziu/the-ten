@@ -2252,3 +2252,8 @@ button:active:not(:disabled) { transform: scale(.97); }
 .season-cell em { font-style: normal; font-size: .72rem; color: var(--dim); margin-left: auto; }
 .season-rules { color: var(--dim); font-size: .85rem; line-height: 1.7; padding-left: 1.2em; }
 .season-hist-row { font-size: .85rem; color: var(--dim); padding: .25rem 0; border-bottom: 1px solid var(--edge-soft); }
+
+/* ============================ キーボード・ゲームパッド（Ver.8.9） ============================ */
+/* 矢印やゲームパッドで動かしているときだけ、選んでいるボタンをはっきり見せる */
+body.kb-nav :focus { outline: 3px solid var(--you); outline-offset: 3px; }
+body.kb-nav .card:focus { transform: translateY(-6px); }

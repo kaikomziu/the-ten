@@ -429,6 +429,18 @@
         <span>あいことば</span>
         <input type="text" id="friend-word" maxlength="24" placeholder="あいことば">
       </label>
+      <label class="field">
+        <span>カードを選ぶ制限時間</span>
+        <select id="friend-time">
+          <option value="10">10 秒</option>
+          <option value="15">15 秒</option>
+          <option value="20">20 秒</option>
+          <option value="30" selected>30 秒（ふつう）</option>
+          <option value="60">60 秒</option>
+          <option value="120">120 秒</option>
+        </select>
+      </label>
+      <p class="muted small-note">相手と設定がちがうときは、先に待っていた人の設定になります。</p>
       <button class="primary" id="friend-go">この言葉で待つ</button>
     </div>
     <button class="ghost" id="matching-cancel">やめる</button>
@@ -622,6 +634,7 @@
         <option value="hard">全力</option>
       </select>
     </label>
+    <p class="muted small-note"><b>キーボード・ゲームパッド</b>：矢印キー（十字キー）で選び、Enter（A）で決定、Esc（B）で戻る。対戦中は 1〜9 で手札を出せます。</p>
     <label class="field">
       <span>言語 / Language</span>
       <select id="set-lang" data-i18n-skip>
@@ -779,5 +792,6 @@
 <script src="js/online.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/app.js"></script>
+<script src="js/input.js"></script>
 </body>
 </html>

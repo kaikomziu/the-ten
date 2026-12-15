@@ -821,6 +821,16 @@
     'フレンドを10人作って「人気者」になろう': 'Make 10 friends to become "Popular"', '大会で3回優勝して「大会王者」になろう': 'Win 3 tournaments to become "Tournament Champion"'
   } });
 
+  /* ===================== 操作と制限時間（Ver.8.9） ===================== */
+  I.add({ terms: {
+    'カードを選ぶ制限時間': 'Time to pick a card', '30 秒（ふつう）': '30 s (normal)',
+    '相手と設定がちがうときは、先に待っていた人の設定になります。': 'If your settings differ, the player who waited first decides.',
+    'ゲームパッドをつなぎました（A で決定・B で戻る）': 'Gamepad connected (A: select, B: back)',
+    '制限時間': 'Time limit', 'キーボード・ゲームパッド': 'Keyboard & gamepad',
+    '：矢印キー（十字キー）で選び、Enter（A）で決定、Esc（B）で戻る。対戦中は 1〜9 で手札を出せます。': ': Arrow keys (D-pad) to move, Enter (A) to select, Esc (B) to go back. In battle, press 1–9 to play a card.'
+  } });
+  I.add({ patterns: [[/^(\d+) 秒$/, '$1 s'], [/^制限時間 (\d+) 秒$/, 'Time limit $1 s']] });
+
   /* ===================== 数字入りの型 ===================== */
   I.add({ patterns: [
     [/^あと\s*(\d+)\s*枚$/, '$1 more cards'],

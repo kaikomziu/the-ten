@@ -2833,6 +2833,12 @@
     eq(TT.Titles.normalize({ id: 't_tourney_champ' }).text, '大会王者', 'ミッションの新しい二つ名');
   });
 
+  test('#188 フレンドマッチの制限時間 — 決めた秒数を使い、無ければ 30 秒（Ver.8.9）', function () {
+    if (!TT.MatchRunner) return;   // 対戦の仕組みを読み込まない環境では見ない
+    eq(new TT.MatchRunner({ transport: { mySeat: 'p1' }, selectMs: 10000 }).selectMs, 10000, '10 秒にできる');
+    eq(new TT.MatchRunner({ transport: { mySeat: 'p1' } }).selectMs, TT.SELECT_MS, 'ふだんは 30 秒');
+  });
+
   async function runTests(report) {
     var out = [], pass = 0, fail = 0;
     for (var i = 0; i < CASES.length; i++) {

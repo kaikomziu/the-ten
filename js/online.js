@@ -133,6 +133,8 @@
         // 相手に見せる二つ名（Ver.4.0）。文言ごと写す（大会の賞品・運営の贈り物は文言を自分で持つ）
         title: myTitle ? { id: myTitle.id, text: myTitle.text } : null,
         rating: opts.rating,
+        // フレンドマッチの制限時間（Ver.8.9）。先に待っていた人の設定を使う
+        selectMs: opts.selectMs || null,
         createdAt: firebase.firestore.FieldValue.serverTimestamp(),
         createdAtMs: this.now(),
         matchId: null
@@ -157,7 +159,7 @@
         if (search.cancelled) return;                // 止めた探索は、組まれても受け取らない
         var d = s.data();
         if (d && d.matchId) {
-          matched = { matchId: d.matchId, seat: d.seat, opponent: d.opponent };
+          matched = { matchId: d.matchId, seat: d.seat, opponent: d.opponent, selectMs: d.selectMs || null };
           if (search.wake) search.wake();            // 組まれたら待たずに進む
         }
       });
@@ -213,6 +215,8 @@
       var matchRef = this.db.collection('matches').doc();
       var mySeat = this.uid < target.data.uid ? 'p1' : 'p2';
       var foeSeat = TT.other(mySeat);
+      // 制限時間は、先に待っていた人（target）の設定。無ければ自分の設定（Ver.8.9）
+      var selectMs = opts.mode === 'friend' ? (target.data.selectMs || opts.selectMs || null) : null;
 
       try {
         await this.db.runTransaction(async function (tx) {
@@ -231,17 +235,18 @@
             players: players, names: names, ratings: ratings,
             state: 'selecting', round: 1,
             points: { p1: 0, p2: 0 },
+            selectMs: selectMs,
             createdAt: firebase.firestore.FieldValue.serverTimestamp()
           });
           var mineTitle = (mine.data() || {}).title || null;
-          tx.update(myRef, { matchId: matchRef.id, seat: mySeat, opponent: { uid: target.data.uid, name: target.data.name, rating: target.data.rating || 1500, title: target.data.title || null } });
-          tx.update(target.ref, { matchId: matchRef.id, seat: foeSeat, opponent: { uid: self.uid, name: opts.name, rating: opts.rating, title: mineTitle } });
+          tx.update(myRef, { matchId: matchRef.id, seat: mySeat, selectMs: selectMs, opponent: { uid: target.data.uid, name: target.data.name, rating: target.data.rating || 1500, title: target.data.title || null } });
+          tx.update(target.ref, { matchId: matchRef.id, seat: foeSeat, selectMs: selectMs, opponent: { uid: self.uid, name: opts.name, rating: opts.rating, title: mineTitle } });
         });
       } catch (e) {
         return null;   // 競合したので次のループで取り直す
       }
       return {
-        matchId: matchRef.id, seat: mySeat,
+        matchId: matchRef.id, seat: mySeat, selectMs: selectMs,
         opponent: { uid: target.data.uid, name: target.data.name, rating: target.data.rating || 1500, title: target.data.title || null }
       };
     },
@@ -814,6 +819,7 @@
     this.myRating = typeof o.myRating === 'number' ? o.myRating : null;
     this.foeRating = (o.opponent && typeof o.opponent.rating === 'number') ? o.opponent.rating : null;
     this.matchRef = this.db.collection('matches').doc(o.matchId);
+    this.selectMs = o.selectMs || TT.SELECT_MS;              // Ver.8.9
     this.state = null;
     this.myDeck = [];
   }
@@ -953,7 +959,7 @@
         if (!d) return null;
         if (d.resign === foeSeat) return { resigned: true };
         return d.commits && d.commits[foeSeat] ? { resigned: false } : null;
-      }, TT.SELECT_MS + GRACE_MS);
+      }, this.selectMs + GRACE_MS);
       if (c.resigned) return { foul: { seat: foeSeat, reason: '相手が投了しました' } };
     } catch (e) {
       return { foul: { seat: foeSeat, reason: '相手がコミットを提出しませんでした（切断）' } };
@@ -967,7 +973,7 @@
         if (!d) return null;
         if (d.resign === foeSeat) return { __resigned: true };
         return d.reveals && d.reveals[foeSeat] ? d.reveals[foeSeat] : null;
-      }, TT.SELECT_MS + GRACE_MS);
+      }, this.selectMs + GRACE_MS);
       if (foeRev.__resigned) return { foul: { seat: foeSeat, reason: '相手が投了しました' } };
     } catch (e) {
       return { foul: { seat: foeSeat, reason: '相手がリビールを提出しませんでした（切断）' } };

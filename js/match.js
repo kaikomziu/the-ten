@@ -29,6 +29,8 @@
     this._abortWaiters = [];
     this._lastProgress = Date.now();
     this._watchdog = null;
+    // カードを選ぶ制限時間（Ver.8.9）。フレンドマッチでは決められる。ほかは 30 秒
+    this.selectMs = opts.selectMs || SELECT_MS;
   }
 
   /* ---------------- 進みが止まったときの保険（Ver.5.2） ----------------
@@ -54,7 +56,8 @@
     if (!WATCHED_MODES[this.mode]) return;
     this._watchdog = setInterval(function () {
       if (self.aborted || (self.state && self.state.finished)) return;
-      if (Date.now() - self._lastProgress > STALL_MS) {
+      // 制限時間を長くしたフレンドマッチでは、そのぶん待つ
+      if (Date.now() - self._lastProgress > Math.max(STALL_MS, self.selectMs * 2 + 30000)) {
         self.abort('通信が滞ったため、この対戦を打ち切りました');
       }
     }, 2000);
@@ -182,7 +185,7 @@
     }
 
     this.markProgress();
-    var deadline = Date.now() + SELECT_MS;
+    var deadline = Date.now() + this.selectMs;
     var myIndex = await this.race(
       ui.onSelectCard ? ui.onSelectCard(myLegal, deadline, st) : myLegal[0]
     );
