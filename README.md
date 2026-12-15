@@ -1,4 +1,4 @@
-# THE TEN — Ver. 8.5
+# THE TEN — Ver. 8.6
 
 > 制作：おふとん（許可を得て かるわか が GitHub に公開）
 >
@@ -306,6 +306,10 @@ db.collection('users').orderBy('rankedRating', 'desc').limit(100)
 （2000回ぶんの平均。連勝ボーナスを含みます。挑む人が多いほど一人あたりの連勝は短くなるので、ボーナスがまったく乗らない場合でも 125〜159 戦で倒せます。）
 
 体力は `js/boss.js` の `hpMax` 1か所です。検証（#165・#166・#169）は数値を直接書かず `ev.hpMax` から引くようにしたので、次に変えても検証は落ちません。
+
+## Google Search Console の確認（Ver.8.6）
+
+- `index.html` の head に `google-site-verification` の meta を追加（検索での表示状況を見るための所有確認）。
 
 ## 実況・配信ガイドライン（Ver.8.5）
 
