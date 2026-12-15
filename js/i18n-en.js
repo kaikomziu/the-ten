@@ -804,6 +804,23 @@
     '（最大）': ' (max)', 'パス +': 'Pass +', '最高': 'Best', 'シーズン': 'Season', 'レート': 'Rating', '次まで': 'to next'
   } });
 
+  /* ===================== 二つ名の追加（Ver.8.8） ===================== */
+  I.add({ terms: {
+    'カード好き': 'Card Lover', 'とにかくカードが好き。': 'Just loves cards.', 'のんびり屋': 'Easygoing', '勝ち負けより、楽しく。': 'Fun over winning.',
+    '運だのみ': 'Luck Seeker', 'コインの神さま、お願いします。': 'Coin gods, please.', '策士': 'Tactician', '相手の一手先を読む。': 'Always one move ahead.',
+    '十の使い手': 'Master of Ten', 'THE TEN を知りつくした者。': 'Knows THE TEN inside out.', '伝説のプレイヤー': 'Legendary Player', 'その名は語り継がれる。': 'A name that will be remembered.',
+    '百戦錬磨': 'Battle-Hardened', '対戦で100回勝った証。': 'Won 100 battles.', '千勝の覇者': 'Thousand-Win Ruler', '対戦で1000回勝った証。': 'Won 1000 battles.',
+    'コレクター': 'Collector', 'カードを1000枚手に入れた証。': 'Obtained 1000 cards.', '完封職人': 'Shutout Artist', '相手に1ポイントも取らせずに10回勝った証。': 'Won 10 times without conceding a point.',
+    '最弱使い': 'Weakest Master', '「最弱の0」を2枚入れたデッキで5回勝った証。': 'Won 5 times with 2 "Weakest 0" in the deck.',
+    '無敗の挑戦者': 'Unbeaten Challenger', 'プレイヤーに10連勝した証。': 'Beat players 10 times in a row.', 'ベテラン': 'Veteran', 'レベル30に到達した証。': 'Reached level 30.',
+    '人気者': 'Popular', 'フレンドを10人作った証。': 'Made 10 friends.', '大会王者': 'Tournament Champion', '大会で3回優勝した証。': 'Won 3 tournaments.',
+    '100回勝って「百戦錬磨」になろう': 'Win 100 times to become "Battle-Hardened"', '1000回勝って「千勝の覇者」になろう': 'Win 1000 times to become "Thousand-Win Ruler"',
+    'カードを1000枚集めて「コレクター」になろう': 'Collect 1000 cards to become "Collector"', '完封勝ちを10回して「完封職人」になろう': 'Win 10 shutouts to become "Shutout Artist"',
+    '「最弱の0」2枚で5回勝って「最弱使い」になろう': 'Win 5 times with 2 "Weakest 0" to become "Weakest Master"',
+    'プレイヤーに10連勝して「無敗の挑戦者」になろう': 'Beat players 10 in a row to become "Unbeaten Challenger"', 'レベル30で「ベテラン」になろう': 'Reach level 30 to become "Veteran"',
+    'フレンドを10人作って「人気者」になろう': 'Make 10 friends to become "Popular"', '大会で3回優勝して「大会王者」になろう': 'Win 3 tournaments to become "Tournament Champion"'
+  } });
+
   /* ===================== 数字入りの型 ===================== */
   I.add({ patterns: [
     [/^あと\s*(\d+)\s*枚$/, '$1 more cards'],

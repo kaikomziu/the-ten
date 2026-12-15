@@ -15,9 +15,16 @@
 
   /** ショップに並ぶ公式の二つ名。安い順に並べる。 */
   var SHOP_TITLES = [
+    // Ver.8.8 で6つ増やした（カード好き〜伝説のプレイヤー）
     { id: 't_beginner', text: '初心者です', price: 10,  note: 'はじめまして。' },
+    { id: 't_card_lover', text: 'カード好き',     price: 20,  note: 'とにかくカードが好き。' },
+    { id: 't_easygoing',  text: 'のんびり屋',     price: 30,  note: '勝ち負けより、楽しく。' },
+    { id: 't_lucky',      text: '運だのみ',       price: 40,  note: 'コインの神さま、お願いします。' },
     { id: 't_middle',   text: '中級者です', price: 50,  note: 'ひととおり分かってきた頃。' },
-    { id: 't_advanced', text: '上級者です', price: 100, note: 'ここまで来たら胸を張ろう。' }
+    { id: 't_tactician',  text: '策士',           price: 80,  note: '相手の一手先を読む。' },
+    { id: 't_advanced', text: '上級者です', price: 100, note: 'ここまで来たら胸を張ろう。' },
+    { id: 't_ten_master', text: '十の使い手',     price: 150, note: 'THE TEN を知りつくした者。' },
+    { id: 't_legend',     text: '伝説のプレイヤー', price: 300, note: 'その名は語り継がれる。' }
   ];
 
   /** 公式だがショップでは売らないもの（ミッションの報酬など）。Ver.3.4 */
@@ -39,7 +46,17 @@
     // Ver.7.6
     { id: 't_boss_hunter',      text: 'ボスハンター',     note: 'ボスバトルでボスの体力を削った証。' },
     // Ver.8.7
-    { id: 't_season_pass',      text: 'シーズンパス制覇', note: 'シーズンパスのプレミアムを最後まで進めた証。' }
+    { id: 't_season_pass',      text: 'シーズンパス制覇', note: 'シーズンパスのプレミアムを最後まで進めた証。' },
+    // Ver.8.8
+    { id: 't_win_100',          text: '百戦錬磨',         note: '対戦で100回勝った証。' },
+    { id: 't_win_1000',         text: '千勝の覇者',       note: '対戦で1000回勝った証。' },
+    { id: 't_collector',        text: 'コレクター',       note: 'カードを1000枚手に入れた証。' },
+    { id: 't_shutout',          text: '完封職人',         note: '相手に1ポイントも取らせずに10回勝った証。' },
+    { id: 't_zero_master',      text: '最弱使い',         note: '「最弱の0」を2枚入れたデッキで5回勝った証。' },
+    { id: 't_pvp_10',           text: '無敗の挑戦者',     note: 'プレイヤーに10連勝した証。' },
+    { id: 't_level_30',         text: 'ベテラン',         note: 'レベル30に到達した証。' },
+    { id: 't_friend_10',        text: '人気者',           note: 'フレンドを10人作った証。' },
+    { id: 't_tourney_champ',    text: '大会王者',         note: '大会で3回優勝した証。' }
   ];
 
   // 公式の二つ名はすべてここから引く。売り物かどうかは price の有無で分かる。

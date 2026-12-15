@@ -2822,6 +2822,17 @@
     eq(TT.Profile.hasTitle('t_season_pass'), true, '最後に二つ名');
   });
 
+  test('#187 二つ名の追加 — ミッションの報酬がすべて実在し、ショップに並ぶ（Ver.8.8）', function () {
+    var ms = TT.Profile.missionState();
+    ms.normal.forEach(function (x) {
+      if (!x.def.rewardTitle) return;
+      var t = TT.Titles.normalize({ id: x.def.rewardTitle });
+      eq(!!(t && t.official), true, x.def.id + ' の二つ名がある');
+    });
+    eq(TT.Titles.normalize({ id: 't_legend' }).text, '伝説のプレイヤー', 'ショップの新しい二つ名');
+    eq(TT.Titles.normalize({ id: 't_tourney_champ' }).text, '大会王者', 'ミッションの新しい二つ名');
+  });
+
   async function runTests(report) {
     var out = [], pass = 0, fail = 0;
     for (var i = 0; i < CASES.length; i++) {

@@ -77,6 +77,17 @@
       reward: 0, rewardTitle: 't_tourney_host' },
     { id: 'n_tourney_win',  label: '大会で優勝しよう', metric: 'tourneyWins',   goal: 1, reward: 20 },
 
+    // Ver.8.8 二つ名がもらえるミッションを増やした（どれも今までの記録から数えるので、達成済みならすぐ受け取れる）
+    { id: 'n_win_100_title',  label: '100回勝って「百戦錬磨」になろう',      metric: 'wins',      goal: 100,  reward: 0, rewardTitle: 't_win_100' },
+    { id: 'n_win_1000_title', label: '1000回勝って「千勝の覇者」になろう',   metric: 'wins',      goal: 1000, reward: 0, rewardTitle: 't_win_1000' },
+    { id: 'n_card_1000_title', label: 'カードを1000枚集めて「コレクター」になろう', metric: 'cards', goal: 1000, reward: 0, rewardTitle: 't_collector' },
+    { id: 'n_shutout_10',     label: '完封勝ちを10回して「完封職人」になろう', metric: 'shutout',  goal: 10,   reward: 0, rewardTitle: 't_shutout' },
+    { id: 'n_zero_5',         label: '「最弱の0」2枚で5回勝って「最弱使い」になろう', metric: 'zeroDeck', goal: 5, reward: 0, rewardTitle: 't_zero_master' },
+    { id: 'n_pvp_10_title',   label: 'プレイヤーに10連勝して「無敗の挑戦者」になろう', metric: 'pvpStreak', goal: 10, reward: 0, rewardTitle: 't_pvp_10' },
+    { id: 'n_level_30',       label: 'レベル30で「ベテラン」になろう',       metric: 'level',     goal: 30,   reward: 0, rewardTitle: 't_level_30' },
+    { id: 'n_friend_10',      label: 'フレンドを10人作って「人気者」になろう', metric: 'friends', goal: 10,   reward: 0, rewardTitle: 't_friend_10' },
+    { id: 'n_tourney_win_3',  label: '大会で3回優勝して「大会王者」になろう', metric: 'tourneyWins', goal: 3, reward: 0, rewardTitle: 't_tourney_champ' },
+
     // Ver.3.1
     { id: 'n_streak_5',  label: '連勝モードで5連勝しよう！',  metric: 'streak', goal: 5,  reward: 30 },
     { id: 'n_streak_10', label: '連勝モードで10連勝しよう！', metric: 'streak', goal: 10, reward: 100 }
