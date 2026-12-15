@@ -575,7 +575,7 @@
     '強いカードだけを集めたパック。最強の10 は色違い3種。': 'A pack of only strong cards. Mightiest 10 comes in 3 colors.',
     '負けていても巻き返す！雷属性と、9種の逆転カード。': 'Come back from behind! Thunder and 9 comeback cards.',
     '（赤）': ' (Red)', '（青）': ' (Blue)', '（緑）': ' (Green)', '(赤)': ' (Red)', '(青)': ' (Blue)', '(緑)': ' (Green)',
-    '二つ名': 'Titles'
+    '二つ名': 'Titles', '実況・配信ガイドライン': 'Streaming & video guidelines', 'ガイド': 'Guide'
   } });
 
   /* ===================== 対戦ログ（engine.js） ===================== */

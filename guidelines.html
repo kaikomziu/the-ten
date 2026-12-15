@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>THE TEN 実況・配信ガイドライン</title>
+<meta name="description" content="THE TEN を実況・配信・動画にするときの決まりごと。基本的に自由です。">
+<style>
+  /* ゲーム本体と同じ暗い色合い。このページだけで完結させる */
+  :root { color-scheme: dark; --bg:#05080f; --panel:#101a2c; --edge:rgba(146,176,225,.15); --ink:#e6edf8; --dim:#9fb0cc; --ok:#5fd39a; --ng:#ff7b7b; --gold:#f5c451; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.8 system-ui,"Hiragino Sans","Yu Gothic UI",sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 32px 20px 64px; }
+  .top { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; }
+  a { color: var(--gold); }
+  .back { text-decoration:none; font-size:14px; }
+  .lang button { background:var(--panel); color:var(--dim); border:1px solid var(--edge); border-radius:8px; padding:4px 12px; cursor:pointer; font:inherit; font-size:14px; }
+  .lang button[aria-pressed="true"] { color:var(--ink); border-color:var(--gold); }
+  h1 { font-size: 28px; margin: 24px 0 4px; letter-spacing: .02em; }
+  .lead { color: var(--dim); margin: 0 0 24px; }
+  .big { background:var(--panel); border:1px solid var(--edge); border-left:4px solid var(--ok); border-radius:12px; padding:16px 20px; font-size:18px; font-weight:600; }
+  section { background:var(--panel); border:1px solid var(--edge); border-radius:12px; padding:8px 20px 12px; margin-top:16px; }
+  h2 { font-size: 18px; margin: 12px 0 4px; }
+  ul { margin: 4px 0; padding-left: 1.3em; }
+  li { margin: 4px 0; }
+  .ok h2 { color: var(--ok); } .ng h2 { color: var(--ng); }
+  code { background:#0a111f; border:1px solid var(--edge); border-radius:6px; padding:1px 6px; }
+  footer { color: var(--dim); font-size: 13px; margin-top: 32px; }
+  [hidden] { display:none !important; }
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <a class="back" href="./">← THE TEN</a>
+    <div class="lang"><button data-l="ja">日本語</button> <button data-l="en">English</button></div>
+  </div>
+
+  <!-- 日本語 -->
+  <div data-lang="ja">
+    <h1>実況・配信ガイドライン</h1>
+    <p class="lead">THE TEN を実況・配信・動画にしたい方へ</p>
+    <div class="big">基本的に自由です。連絡も許可もいりません。どんどん遊んで、見せてください！</div>
+
+    <section class="ok">
+      <h2>してよいこと</h2>
+      <ul>
+        <li>YouTube・Twitch・ニコニコ・TikTok などでの実況、生配信、動画投稿、切り抜き</li>
+        <li>収益化（広告・投げ銭・メンバーシップなど）</li>
+        <li>カードやゲーム画面のスクリーンショットを、サムネイルや記事に使うこと</li>
+        <li>攻略・デッキ紹介・ランキング・考察などの動画や記事</li>
+        <li>BGM・効果音をゲーム画面ごと流すこと</li>
+        <li>視聴者と対戦する企画（フレンドマッチやあいことばを使うと便利です）</li>
+        <li>大会の配信や、配信者どうしの大会の主催</li>
+      </ul>
+    </section>
+
+    <section class="ng">
+      <h2>しないでください</h2>
+      <ul>
+        <li>THE TEN の公式・運営であるかのように名乗ること</li>
+        <li>ゲーム本体やカード画像を、別の場所でそのまま配る・売ること</li>
+        <li>不具合を悪用したやり方を広めること（見つけたら掲示板や Discord で教えてください）</li>
+        <li>ほかのプレイヤーを傷つけたり、さらしたりすること</li>
+        <li>復元コード・パスワード・ログインの画面を映すこと（データを取られてしまいます）</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>できればお願い（なくても大丈夫）</h2>
+      <ul>
+        <li>概要欄などに、ゲーム名「THE TEN」とページのアドレス <code>https://the-ten-game.vercel.app</code> を書く</li>
+        <li>タイトルやタグに「THE TEN」を入れると、見つけてもらいやすくなります</li>
+        <li>配信したら Discord で教えてもらえるとうれしいです</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>そのほか</h2>
+      <ul>
+        <li>このガイドラインは、予告なく変わることがあります。</li>
+        <li>迷ったら、Discord の THE TEN サーバーで気軽に聞いてください。</li>
+      </ul>
+    </section>
+  </div>
+
+  <!-- 英語 -->
+  <div data-lang="en" hidden>
+    <h1>Streaming &amp; Video Guidelines</h1>
+    <p class="lead">For anyone who wants to stream or make videos of THE TEN</p>
+    <div class="big">You're basically free to do anything. No need to ask or contact us. Play it and show it off!</div>
+
+    <section class="ok">
+      <h2>You may</h2>
+      <ul>
+        <li>Stream, upload videos, make clips and Let's Plays on YouTube, Twitch, TikTok, etc.</li>
+        <li>Monetize (ads, donations, memberships, etc.)</li>
+        <li>Use screenshots of cards and game screens in thumbnails and articles</li>
+        <li>Make guides, deck showcases, rankings and analysis</li>
+        <li>Include the game's music and sound effects as part of gameplay</li>
+        <li>Play against your viewers (Friend match and passphrases make it easy)</li>
+        <li>Stream tournaments or host tournaments between streamers</li>
+      </ul>
+    </section>
+
+    <section class="ng">
+      <h2>Please don't</h2>
+      <ul>
+        <li>Pretend to be official or part of the THE TEN team</li>
+        <li>Redistribute or sell the game itself or its card images elsewhere</li>
+        <li>Spread ways to abuse bugs (please report them on the board or Discord)</li>
+        <li>Harass or expose other players</li>
+        <li>Show your restore code, password or login screen (your data could be stolen)</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>Nice to have (optional)</h2>
+      <ul>
+        <li>Put "THE TEN" and <code>https://the-ten-game.vercel.app</code> in your description</li>
+        <li>Add "THE TEN" to your title or tags so people can find it</li>
+        <li>Let us know on Discord when you stream — we'd love to see it</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>Other</h2>
+      <ul>
+        <li>These guidelines may change without notice.</li>
+        <li>If you're unsure, feel free to ask on the THE TEN Discord server.</li>
+      </ul>
+    </section>
+  </div>
+
+  <footer>
+    THE TEN ／ 原作・制作：おふとん ／ 製作：かるわか ／ AI（Claude Code）で作成<br>
+    <a href="https://discord.com/invite/WwNQ23GAKT" target="_blank" rel="noopener noreferrer">THE TEN Discord</a>
+  </footer>
+</main>
+<script>
+  // ゲームと同じ言語設定（theten:lang）を使う。ページ内のボタンでも切り替えられる
+  (function () {
+    var saved = null;
+    try { saved = localStorage.getItem('theten:lang'); } catch (e) {}
+    var lang = saved || (/^ja/i.test(navigator.language || '') ? 'ja' : 'en');
+    function set(l) {
+      lang = l;
+      document.documentElement.lang = l;
+      document.title = l === 'en' ? 'THE TEN Streaming & Video Guidelines' : 'THE TEN 実況・配信ガイドライン';
+      document.querySelectorAll('[data-lang]').forEach(function (el) { el.hidden = el.getAttribute('data-lang') !== l; });
+      document.querySelectorAll('.lang button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.l === l)); });
+    }
+    document.querySelectorAll('.lang button').forEach(function (b) {
+      b.onclick = function () { try { localStorage.setItem('theten:lang', b.dataset.l); } catch (e) {} set(b.dataset.l); };
+    });
+    set(lang);
+  })();
+</script>
+</body>
+</html>
