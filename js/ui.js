@@ -905,7 +905,30 @@
    * 復元コード（Ver.3.8）
    * ================================================================== */
 
+  /* Google・GitHub でのログイン（Ver.8.1） */
+  UI.renderOAuth = function () {
+    var online = !!TT.Online.ready;
+    var k = online ? TT.Online.linkedKinds() : {};
+    var any = k.google || k.github;
+    $('oauth-lead').textContent = !online
+      ? 'ログインはオンライン接続時に使えます。'
+      : any
+        ? 'ログイン済みです。ほかの端末でも同じボタンを押せば、このデータで遊べます。'
+        : 'Google か GitHub でログインしておくと、機種変更やデータが消えたときも、同じボタンを押すだけで元に戻せます。いまのデータはそのまま引き継がれます。';
+    ['google', 'github'].forEach(function (kind) {
+      var on = !!k[kind];
+      var st = $('oauth-' + kind + '-state');
+      st.textContent = on ? 'ログイン済み' : '';
+      st.classList.toggle('on', on);
+      var login = $('oauth-' + kind + '-login');
+      login.hidden = !online || on;
+      login.disabled = !online;
+      $('oauth-' + kind + '-unlink').hidden = !(online && on && TT.OAuth.canUnlink(TT.Online.auth.currentUser, kind));
+    });
+  };
+
   UI.renderRestore = function (ctx) {
+    UI.renderOAuth();
     var online = !!TT.Online.ready;
     var linked = online && TT.Online.isLinked();
     var saved = online ? ctx.savedRestoreCode() : null;

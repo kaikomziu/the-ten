@@ -1258,6 +1258,19 @@
   var PROVIDER = { credential: function (email, password) { return { email: email, password: password }; } };
   function bytes(start) { return function (k) { var a = []; for (var i = 0; i < k; i++) a.push(start + i); return a; }; }
 
+  test('#185 Google・GitHub ログイン — 結びつき方と、外せるかの判断（Ver.8.1）', function () {
+    if (!TT.OAuth) return;   // ブラウザで oauth.js を読んでいないとき
+    var u = function () { return { providerData: [].slice.call(arguments).map(function (id) { return { providerId: id }; }) }; };
+    var k = TT.OAuth.linkedKinds(u('google.com', 'password'));
+    eq([k.google, k.github, k.code], [true, false, true], 'providerData から読み取る');
+    eq(TT.OAuth.linkedKinds(null).google, false, 'ログインしていなければ何も無い');
+    eq(TT.OAuth.canUnlink(u('google.com'), 'google'), false, 'ほかに戻る方法が無ければ外せない');
+    eq(TT.OAuth.canUnlink(u('google.com', 'password'), 'google'), true, '復元コードが残るなら外せる');
+    eq(TT.OAuth.canUnlink(u('google.com', 'github.com'), 'github'), true, 'もう一方が残るなら外せる');
+    eq(TT.OAuth.canUnlink(u('github.com'), 'google'), false, 'つながっていないものは外せない');
+    eq(TT.OAuth.explain({ code: 'auth/popup-closed-by-user' }, 'google'), 'キャンセルしました', '閉じただけなら短く');
+  });
+
   test('#105 復元コード — 形と、ゆるい入力の読み取り', function () {
     var code = TT.RestoreCode.generate(bytes(0));
     eq(code, '0123456789ABCDEF', '固定の乱数なら固定のコード');

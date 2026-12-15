@@ -619,8 +619,59 @@
 
     /** 復元コードを結びつけ済みか（＝匿名ではなくなっているか） */
     isLinked() {
+      // Ver.8.1 から Google・GitHub でも匿名でなくなるので、「匿名でない」では判断しない。
+      // 復元コード（メール/パスワード）が結びついているかを見る。
       var u = this.auth && this.auth.currentUser;
-      return !!(u && !u.isAnonymous);
+      return !!(u && TT.OAuth.linkedKinds(u).code);
+    },
+
+    /* ---------------- Google・GitHub（Ver.8.1） ----------------
+     * 決まりごとは oauth.js。ここは Firebase への橋渡しだけ。 */
+
+    linkedKinds() { return TT.OAuth.linkedKinds(this.auth && this.auth.currentUser); },
+
+    _provider(kind) {
+      if (kind === 'google') {
+        var g = new firebase.auth.GoogleAuthProvider();
+        g.setCustomParameters({ prompt: 'select_account' });   // 毎回アカウントを選ばせる
+        return g;
+      }
+      if (kind === 'github') return new firebase.auth.GithubAuthProvider();
+      throw new Error('知らないログイン方法です: ' + kind);
+    },
+
+    /**
+     * いまのアカウントに結びつける。
+     * その鍵がもう別のアカウントのものなら { conflict, credential } を返す（切り替えるかは呼び出し側が聞く）。
+     */
+    async linkOAuth(kind) {
+      var user = this.auth.currentUser;
+      if (!user) throw new Error('ログインしていません');
+      try {
+        await user.linkWithPopup(this._provider(kind));
+        await user.reload();
+        return { linked: true };
+      } catch (e) {
+        if (e && e.code === 'auth/credential-already-in-use' && e.credential) {
+          return { conflict: true, credential: e.credential };
+        }
+        throw new Error(TT.OAuth.explain(e, kind));
+      }
+    },
+
+    /** 別のアカウントに入り直す（linkOAuth で conflict になったとき） */
+    async signInWithOAuthCredential(credential, kind) {
+      try {
+        var cred = await this.auth.signInWithCredential(credential);
+        return { uid: cred.user.uid };
+      } catch (e) { throw new Error(TT.OAuth.explain(e, kind)); }
+    },
+
+    async unlinkOAuth(kind) {
+      var user = this.auth.currentUser;
+      if (!TT.OAuth.canUnlink(user, kind)) throw new Error('ほかのログイン方法が無いので外せません（外すと、ほかの端末から戻れなくなります）');
+      try { await user.unlink(TT.OAuth.KINDS[kind].id); await user.reload(); }
+      catch (e) { throw new Error(TT.OAuth.explain(e, kind)); }
     },
     async issueRestoreCode() {
       return await TT.RestoreCode.issue(this.auth, null, firebase.auth.EmailAuthProvider);

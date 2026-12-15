@@ -413,6 +413,29 @@
         try { await App.removeThread(t.id); UI.toast('スレッドを消しました'); UI.renderBoard(App); }
         catch (e) { UI.toast(e.message); }
       };
+      // Google・GitHub（Ver.8.1）
+      ['google', 'github'].forEach(function (kind) {
+        $('oauth-' + kind + '-login').onclick = async function () {
+          var btn = this; btn.disabled = true;
+          try {
+            var r = await App.loginWithOAuth(kind);
+            if (r.linked) UI.toast(TT.OAuth.KINDS[kind].label + ' でログインしました。いまのデータはそのままです');
+            else if (r.same) UI.toast('すでにそのデータで遊んでいます');
+            else if (r.switched) UI.toast('切り替えました。読み込み直しています…');
+          } catch (e) { UI.toast(e.message); }
+          btn.disabled = false;
+          UI.renderRestore(App);
+        };
+        $('oauth-' + kind + '-unlink').onclick = async function () {
+          var label = TT.OAuth.KINDS[kind].label;
+          if (!confirm(label + ' とのつながりを外しますか？\n外したあとは、' + label + ' のボタンではこのデータに戻れません。')) return;
+          var btn = this; btn.disabled = true;
+          try { await TT.Online.unlinkOAuth(kind); UI.toast(label + ' を外しました'); }
+          catch (e) { UI.toast(e.message); }
+          btn.disabled = false;
+          UI.renderRestore(App);
+        };
+      });
       $('restore-issue').onclick = async function () {
         var btn = this; btn.disabled = true;
         try { await App.issueRestoreCode(); UI.renderRestore(App); UI.toast('発行しました。忘れずに控えてください'); }
@@ -1071,6 +1094,25 @@
      * 切り替えの途中でこの端末の古いデータが書き込まれても、書き先は古いアカウントで、
      * しかも規則で弾かれるので、復元したデータを上書きすることはない。
      */
+    /**
+     * Google・GitHub でログイン（Ver.8.1）。
+     * まず、いまのアカウントに結びつける（データはそのまま）。その鍵が別のアカウントの
+     * ものだったら、そちらに切り替えるかを聞き、切り替えたら読み込み直す（復元コードと同じ流れ）。
+     */
+    async loginWithOAuth(kind) {
+      var label = TT.OAuth.KINDS[kind].label;
+      var r = await TT.Online.linkOAuth(kind);
+      if (r.linked) return { linked: true };
+      var ok = confirm('この ' + label + ' アカウントは、別の THE TEN のデータとつながっています。\n\n' +
+        'そのデータに切り替えますか？\nいまこの端末で遊んでいるデータは使えなくなります。');
+      if (!ok) return { cancelled: true };
+      var before = TT.Online.uid;
+      var s = await TT.Online.signInWithOAuthCredential(r.credential, kind);
+      if (s.uid === before) return { same: true };
+      location.reload();
+      return { switched: true };
+    },
+
     async restoreFromCode(input) {
       var before = TT.Online.uid;
       var r = await TT.Online.restoreWithCode(input);

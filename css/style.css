@@ -2191,3 +2191,25 @@ button:active:not(:disabled) { transform: scale(.97); }
   align-self: start; padding: 6cqw 1.5cqw 0; text-align: center;
   font-size: 9.4cqw; line-height: 1.38; word-break: break-all;
 }
+
+/* Google・GitHub でのログイン（Ver.8.1） */
+.oauth {
+  display: grid; gap: .55rem; margin-bottom: 1.2rem; padding: .9rem 1rem;
+  border-radius: var(--r-md); background: rgba(255, 255, 255, .03); border: 1px solid var(--edge-soft);
+}
+.oauth > .muted { margin: 0 0 .2rem; }
+.oauth-row {
+  display: flex; align-items: center; gap: .7rem;
+  padding: .55rem .7rem; border-radius: var(--r-sm); background: var(--panel-2);
+}
+.oauth-mark {
+  flex: none; display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 50%;
+  font-weight: 800; font-size: .78rem; color: #fff;
+}
+.oauth-google { background: conic-gradient(#ea4335 0 25%, #fbbc05 0 50%, #34a853 0 75%, #4285f4 0); }
+.oauth-github { background: #24292f; box-shadow: 0 0 0 1px var(--edge) inset; }
+.oauth-name { flex: 1; min-width: 0; display: flex; align-items: center; gap: .5rem; font-weight: 700; }
+.oauth-state { font-style: normal; font-size: .72rem; font-weight: 700; }
+.oauth-state.on { color: var(--good, #4ade80); }
+.oauth-state.on::before { content: "✓ "; }
+.oauth-row button[hidden] { display: none; }

@@ -46,6 +46,7 @@ node tools/friend-sim.mjs     # フレンド登録・チャット・在席（21�
 
 | ファイル | 役割 |
 | --- | --- |
+| `js/oauth.js` | Google・GitHub ログインの決まりごと（結びつき方・外せるか・失敗の言葉。Ver.8.1） |
 | `js/card-faces.js` | カードの印刷面（地の色と説明文）。HTML・CSS で描くためのデータ（Ver.8.1） |
 | `js/cards.js` | カードと排出枠の定義（仕様書8章・4章） |
 | `js/tower.js` | タワーモードの10階ぶんの相手とデッキ（Ver.3.0） |
@@ -301,6 +302,27 @@ db.collection('users').orderBy('rankedRating', 'desc').limit(100)
 （2000回ぶんの平均。連勝ボーナスを含みます。挑む人が多いほど一人あたりの連勝は短くなるので、ボーナスがまったく乗らない場合でも 125〜159 戦で倒せます。）
 
 体力は `js/boss.js` の `hpMax` 1か所です。検証（#165・#166・#169）は数値を直接書かず `ev.hpMax` から引くようにしたので、次に変えても検証は落ちません。
+
+## Google・GitHub でのログイン（Ver.8.1）
+
+設定画面の「ログイン（おすすめ）」から、Google か GitHub でログインできます。復元コードと同じく、データを写すのではなく**いまのアカウントに鍵を結びつける**方式です（`js/oauth.js`、Firebase への橋渡しは `online.js` の `linkOAuth`）。
+
+- ボタンを押すと、まずいまのアカウント（匿名でもよい）に `linkWithPopup` で結びつけます。この端末のデータはそのまま残ります。
+- その Google／GitHub がすでに別の THE TEN アカウントに結びついていたら（`auth/credential-already-in-use`）、そちらに切り替えるかを確認し、切り替えたら読み込み直します。別の端末でログインしていた人は、新しい端末で同じボタンを押すだけで戻れます。
+- 「外す」は、ほかに戻る方法（もう一方のログインか復元コード）が残るときだけ出します。外すと戻れなくなるのを防ぐためです。
+- 「復元コードを発行済みか」の判断は、以前の「匿名でない」から「メール/パスワードが結びついている」に変えました。Google だけでログインした人が「発行済み」と表示されないようにするためです。
+
+### ⚠ 使う前に：Firebase の設定（運営）
+
+Firebase コンソール（プロジェクト `theten-38361`）で次を行ってください。設定するまでは、ボタンを押すと「サーバーで有効になっていません」などの案内が出ます。
+
+1. **Authentication → Sign-in method → Google** を有効にする（サポートメールを選ぶだけ）。
+2. **GitHub** は先に GitHub で OAuth App を作ります（GitHub の Settings → Developer settings → OAuth Apps → New OAuth App）。
+   - Homepage URL：`https://the-ten-game.vercel.app`
+   - Authorization callback URL：Firebase の GitHub 設定画面に出る `https://theten-38361.firebaseapp.com/__/auth/handler`
+   - 作った App の Client ID と Client secret を、Firebase の **Sign-in method → GitHub** に貼って有効にする。
+3. **Authentication → Settings → 承認済みドメイン** に `the-ten-game.vercel.app` を足す（`localhost` は最初から入っています）。スマホで手元確認するなら、PC の IP（例 `192.168.10.11`）も足す。
+4. Google と GitHub で同じメールアドレスを使う人がいるので、**ユーザー アカウントのリンク** は既定の「同じメールアドレスで複数のアカウントを作成しない」のままでかまいません（その場合、片方でログインしたあと、もう片方を「ログイン」で結びつけられます）。
 
 ## Vercel への引っ越し案内（Ver.8.1）
 
