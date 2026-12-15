@@ -7,6 +7,7 @@
  *      最初のクリック／キー入力まで「鳴らしたい曲」を覚えておいて、そこで鳴らす。
  *   2. 曲の切り替えは短く重ねる。ぶつ切りだと画面遷移のたびに耳が痛い。
  *   3. 音量と on/off は端末に残す。音が出っぱなしで消せないのがいちばん困る。
+ *   4. 別のタブやアプリに移ったら止め、戻ったら同じところから続ける（Ver.8.1）。
  */
 (function (global) {
   'use strict';
@@ -62,14 +63,17 @@
     }, 20);
   }
 
+  /** 鳴らしてよい状態か。画面が隠れている間（別のタブ・最小化・スマホでホームに戻った）は鳴らさない */
+  function audible() { return enabled && unlocked && !document.hidden; }
+
   function apply() {
     Object.keys(els).forEach(function (key) {
-      if (key === current && enabled && unlocked) return;
+      if (key === current && audible()) return;
       if (els[key].paused) return;
       fade(key, 0, function (a) { a.pause(); });
     });
 
-    if (!current || !enabled || !unlocked) return;
+    if (!current || !audible()) return;
     var a = el(current);
     if (a.paused) {
       a.volume = 0;
@@ -94,6 +98,19 @@
       ['pointerdown', 'keydown', 'touchstart'].forEach(function (ev) {
         document.addEventListener(ev, unlock, { once: true, passive: true });
       });
+      // 別のタブに移ったら止める。隠れたタブではタイマーが間引かれてフェードが終わらないので、すぐ止める。
+      // 戻ったら apply() が続きから鳴らし直す（pause なので再生位置は残っている）。
+      document.addEventListener('visibilitychange', function () {
+        if (document.hidden) {
+          Object.keys(els).forEach(function (key) {
+            clearInterval(fades[key]);
+            els[key].pause();
+            els[key].volume = 0;
+          });
+        } else {
+          apply();
+        }
+      });
     },
 
     /** 'title' | 'battle' | null */
@@ -111,7 +128,7 @@
 
     setVolume: function (v) {
       volume = Math.min(1, Math.max(0, v));
-      if (current && enabled && unlocked && !el(current).paused) {
+      if (current && audible() && !el(current).paused) {
         clearInterval(fades[current]);
         el(current).volume = volume;
       }
