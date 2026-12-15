@@ -613,6 +613,12 @@
         <button class="primary small" id="oauth-google-login" type="button">Google でログイン</button>
         <button class="ghost tiny" id="oauth-google-unlink" type="button" hidden>外す</button>
       </div>
+      <div class="oauth-row" data-kind="karuwaka">
+        <span class="oauth-mark oauth-karuwaka" aria-hidden="true">KG</span>
+        <span class="oauth-name">かるわかGAMES<em class="oauth-state" id="oauth-karuwaka-state"></em></span>
+        <button class="primary small" id="oauth-karuwaka-login" type="button">かるわかGAMES でログイン</button>
+        <button class="ghost tiny" id="oauth-karuwaka-unlink" type="button" hidden>外す</button>
+      </div>
       <div class="oauth-row" data-kind="github">
         <span class="oauth-mark oauth-github" aria-hidden="true">GH</span>
         <span class="oauth-name">GitHub<em class="oauth-state" id="oauth-github-state"></em></span>
@@ -660,7 +666,7 @@
             <li>出てきた16文字のコードを、下の欄に入れる</li>
           </ol>
         </div>
-        <p class="restore-note">別の端末で GitHub や ID でログインしていた方は、上の「ログイン」のボタンを押すだけで戻れます。</p>
+        <p class="restore-note">別の端末で かるわかGAMES・GitHub・ID でログインしていた方は、上の「ログイン」のボタンを押すだけで戻れます。</p>
         <label class="restore-label" for="restore-input">復元コード（16文字）</label>
         <div class="restore-input">
           <input type="text" id="restore-input" placeholder="XXXX-XXXX-XXXX-XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false" inputmode="text">

@@ -909,16 +909,19 @@
   UI.renderOAuth = function () {
     var online = !!TT.Online.ready;
     var k = online ? TT.Online.linkedKinds() : {};
-    // GitHub は自前サーバー側の状態（Ver.8.1）。読めたら描き直す
-    k.github = !!UI._gh;
-    if (online && !UI._ghLoading) {
-      UI._ghLoading = true;
-      App.githubStatus().then(function (s) {
-        var v = s.loggedIn ? s.login : null;
-        UI._ghLoading = false;
-        if (v !== UI._gh) { UI._gh = v; UI.renderOAuth(); }
-      });
-    }
+    // GitHub・かるわかGAMES は自前サーバー側の状態（Ver.8.1／8.3）。読めたら描き直す
+    UI._srv = UI._srv || {}; UI._srvLoading = UI._srvLoading || {};
+    Object.keys(App.SERVER_LOGINS).forEach(function (p) {
+      k[p] = !!UI._srv[p];
+      if (online && !UI._srvLoading[p]) {
+        UI._srvLoading[p] = true;
+        App.githubStatus(p).then(function (s) {
+          var v = s.loggedIn ? s.login : null;
+          UI._srvLoading[p] = false;
+          if (v !== (UI._srv[p] || null)) { UI._srv[p] = v; UI.renderOAuth(); }
+        });
+      }
+    });
     var en = TT.OAuth.ENABLED;
     var any = en.some(function (x) { return k[x]; });
     var names = en.map(function (x) { return TT.OAuth.KINDS[x].label; }).concat(['ID とパスワード']).join(' か ');
@@ -927,18 +930,18 @@
       : any
         ? 'ログイン済みです。ほかの端末でも同じボタンを押せば、このデータで遊べます。'
         : names + ' でログインしておくと、機種変更やデータが消えたときも、同じボタンを押すだけで元に戻せます。いまのデータはそのまま引き継がれます。';
-    ['google', 'github'].forEach(function (kind) {
-      // 使わない方法は行ごと隠す（Ver.8.1 は GitHub だけ）
+    ['google', 'github', 'karuwaka'].forEach(function (kind) {
+      // 使わない方法は行ごと隠す
       document.querySelector('.oauth-row[data-kind="' + kind + '"]').hidden = en.indexOf(kind) < 0;
       var on = !!k[kind];
       var st = $('oauth-' + kind + '-state');
-      st.textContent = on ? (kind === 'github' ? 'ログイン済み（' + UI._gh + '）' : 'ログイン済み') : '';
+      st.textContent = on ? (App.SERVER_LOGINS[kind] ? 'ログイン済み（' + UI._srv[kind] + '）' : 'ログイン済み') : '';
       st.classList.toggle('on', on);
       var login = $('oauth-' + kind + '-login');
       login.hidden = !online || on;
       login.disabled = !online;
       // GitHub は預けたコードを消すだけなので、データには戻れる（復元コードが残る）。いつでも外せる
-      $('oauth-' + kind + '-unlink').hidden = !(online && on && (kind === 'github' || TT.OAuth.canUnlink(TT.Online.auth.currentUser, kind)));
+      $('oauth-' + kind + '-unlink').hidden = !(online && on && (App.SERVER_LOGINS[kind] || TT.OAuth.canUnlink(TT.Online.auth.currentUser, kind)));
     });
   };
 

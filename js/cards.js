@@ -431,7 +431,7 @@
   }
 
   global.TT = global.TT || {};
-  global.TT.VERSION = 'Ver. 8.2';
+  global.TT.VERSION = 'Ver. 8.3';
   global.TT.CARDS = CARDS;
   global.TT.CARD_LIST = CARD_LIST;
   global.TT.ALL_IDS = ALL_IDS;

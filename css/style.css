@@ -2226,3 +2226,6 @@ button:active:not(:disabled) { transform: scale(.97); }
 }
 .acct-btns { display: flex; gap: .5rem; flex-wrap: wrap; }
 .acct-note { margin: 0; font-size: .75rem; }
+.oauth-karuwaka { background: linear-gradient(135deg, #ff7a59, #ffb347); }
+.oauth-name { white-space: nowrap; }
+.oauth-row { flex-wrap: wrap; }

@@ -1,4 +1,4 @@
-# THE TEN — Ver. 8.2
+# THE TEN — Ver. 8.3
 
 > 制作：おふとん（許可を得て かるわか が GitHub に公開）
 >
@@ -46,7 +46,7 @@ node tools/friend-sim.mjs     # フレンド登録・チャット・在席（21�
 
 | ファイル | 役割 |
 | --- | --- |
-| `api/` | GitHub と ID・パスワードのログインのサーバー機能（Vercel。Ver.8.1） |
+| `api/` | かるわかGAMES・GitHub・ID とパスワードのログインのサーバー機能（Vercel。Ver.8.1） |
 | `js/oauth.js` | Google・GitHub ログインの決まりごと（結びつき方・外せるか・失敗の言葉。Ver.8.1） |
 | `js/card-faces.js` | カードの印刷面（地の色と説明文）。HTML・CSS で描くためのデータ（Ver.8.1） |
 | `js/cards.js` | カードと排出枠の定義（仕様書8章・4章） |
@@ -303,6 +303,17 @@ db.collection('users').orderBy('rankedRating', 'desc').limit(100)
 （2000回ぶんの平均。連勝ボーナスを含みます。挑む人が多いほど一人あたりの連勝は短くなるので、ボーナスがまったく乗らない場合でも 125〜159 戦で倒せます。）
 
 体力は `js/boss.js` の `hpMax` 1か所です。検証（#165・#166・#169）は数値を直接書かず `ev.hpMax` から引くようにしたので、次に変えても検証は落ちません。
+
+## かるわかGAMES でのログイン（Ver.8.3）
+
+設定画面の「ログイン（おすすめ）」に「かるわかGAMES でログイン」を足しました。仕組みは GitHub と同じで、かるわかGAMES のアカウント（`sub`）ごとに復元コードを暗号化して預けます。
+
+- `api/karuwaka-start.js` → かるわかGAMES の認可画面（`kaikomziu.github.io/game-links/authorize.html`）へ送ります。`scope=profile`。PKCE（S256）を使い、`code_verifier` は Cookie に10分だけ置きます。
+- `api/karuwaka-callback.js` → `ka-oauth/token` で code をトークンに換え、`ka-oauth/userinfo` で `sub` と `name` を読みます。トークンは保存しません。
+- `api/karuwaka-vault.js` → 預かり所（Supabase の `tt_kg_vault`）。中身は `github-vault.js` と同じ処理を使い回しています。
+- かるわかGAMES の仕様は https://kaikomziu.github.io/game-links/developers.html にあります。
+- アプリ登録の戻り先は `https://the-ten-game.vercel.app/api/karuwaka-callback` です。完全一致でないと通りません。
+- 環境変数は `KG_CLIENT_ID` です。「秘密のキーを使う」で登録した場合は `KG_CLIENT_SECRET` も入れます。無くても PKCE で動きます。
 
 ## 別のタブで BGM を止める（Ver.8.2）
 

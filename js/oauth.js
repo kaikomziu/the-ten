@@ -17,7 +17,8 @@
 
   var KINDS = {
     google: { id: 'google.com', label: 'Google' },
-    github: { id: 'github.com', label: 'GitHub' }
+    github: { id: 'github.com', label: 'GitHub' },
+    karuwaka: { id: 'karuwaka', label: 'かるわかGAMES' }   // 自前サーバー（Ver.8.3）
   };
 
   /** providerData から、結びついているログイン方法の一覧を作る */
@@ -68,7 +69,7 @@
   }
 
   /* いま画面に出すログイン方法。Google は仕組みだけ残し、使うときにここへ足す */
-  var ENABLED = ['github'];
+  var ENABLED = ['karuwaka', 'github'];
 
   TT.OAuth = { KINDS: KINDS, ENABLED: ENABLED, linkedKinds: linkedKinds, canUnlink: canUnlink, explain: explain };
 })(typeof window !== 'undefined' ? window : globalThis);
