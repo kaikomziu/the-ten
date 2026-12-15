@@ -673,7 +673,7 @@
   UI.renderHome = function (ctx) {
     var d = TT.Profile.data;
     $('home-rating').textContent = d.rating;
-    $('home-rules-state').textContent = '全' + TT.activeCardIds().length + '種の効果';
+    $('home-rules-state').textContent = '全' + TT.activeCardIds().length + '種';
     var rb = clear($('home-rank-badge'));
     rb.appendChild(UI.rankBadge(d.rating, d.bestMasterPosition));
     var v = TT.Profile.deckValidation();
@@ -686,8 +686,8 @@
     // デッキが未完成のときは警告にする。未完成だとどの対戦も始められないため。
     $('core-pack').classList.toggle('ready', !!pk.free);
     $('core-deck').classList.toggle('warn', !v.ok);
-    $('home-shared-state').textContent = TT.Online.ready ? 'オンライン' : 'オフライン';
-    $('home-board-state').textContent = TT.Online.ready ? 'オンライン' : 'オフライン';
+    $('home-shared-state').textContent = TT.Online.ready ? '' : '接続が必要';
+    $('home-board-state').textContent = TT.Online.ready ? '' : '接続が必要';
     if (UI.refreshBossTile) UI.refreshBossTile(TT.App || window.App);
     // カオスマッチ（Ver.8.0）
     var cv = TT.Profile.chaosDeckValid();
@@ -699,7 +699,8 @@
     $('home-collect-state').textContent = owned + ' / ' + activeIds.length + ' 種';
     var ms = TT.Profile.missionState();
     var claimable = ms.normal.concat(ms.daily).filter(function (x) { return x.claimable; }).length;
-    $('home-mission-state').textContent = claimable ? claimable + ' 件 受け取れる' : '進行中';
+    $('home-mission-state').textContent = claimable ? claimable + '件 受け取れる' : '';
+    $('home-mission-state').classList.toggle('hot', !!claimable);   // 受け取れるものがあるときだけ目立たせる
     $('home-record').textContent = d.wins + '勝' + d.losses + '敗' + (d.draws ? d.draws + '分' : '');
     var cleared = d.towerCleared || 0;
     $('home-tower-floor').textContent =
@@ -714,7 +715,7 @@
     $('home-tower-desc').textContent = TT.Tower.TOP_FLOOR + '人の挑戦者を倒して塔を登ろう！';
     var official = TT.Profile.ownedTitles().filter(function (t) { return t.official; }).length;
     $('home-shop-state').textContent = '二つ名 ' + official + ' / ' + TT.Titles.SHOP.length + ' 種';
-    $('home-tourney-state').textContent = TT.TournamentStore.isShared() ? 'オンライン' : 'オフライン';
+    $('home-tourney-state').textContent = TT.TournamentStore.isShared() ? '' : 'この端末だけ';
     var rb = TT.Profile.miniRecord('renda').best;
     $('home-mini-state').textContent = rb == null ? '3種' : 'RENDA ' + TT.MiniGames.fmtMs(rb) + ' 秒';
     $('home-rank-state').textContent = TT.Online.enabled

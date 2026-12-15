@@ -2028,3 +2028,41 @@ input[type=range] { accent-color: var(--you); }
 .howto b { color: var(--ink); }
 .home-back { margin-right: auto; margin-left: .4rem; }
 @media (max-width: 520px) { .brand-name, .brand-ver { display: none; } }
+
+/* ホームの一覧を「名前＋ひとこと説明＋状態」のタイルに（Ver.8.1）。
+   名前だけでは何の画面か分かりにくいので、説明を添え、状態は意味のあるときだけ出す */
+.home-menu {
+  display: grid; gap: .55rem; background: none; border: 0; border-radius: 0; overflow: visible;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr));
+}
+@media (min-width: 680px) { .home-menu { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); } }
+.home-menu button {
+  position: relative; display: flex; align-items: center; justify-content: space-between; gap: .8rem;
+  padding: .8rem 1rem .8rem 1.15rem; text-align: left;
+  background: var(--panel); border: 1px solid var(--edge-soft); border-radius: var(--r-md);
+  transition: background .16s, border-color .16s;
+}
+.home-menu button::before {
+  content: ""; position: absolute; left: 0; top: 12px; bottom: 12px; width: 3px;
+  border-radius: 0 3px 3px 0; background: var(--dim-2);
+}
+.home-menu button:hover { background: var(--panel-2); border-color: var(--edge); }
+@media (min-width: 680px) { .home-menu button:last-child:nth-child(odd) { grid-column: auto; } }
+.menu-text { display: grid; gap: .15rem; min-width: 0; }
+.home-menu .menu-name { font-weight: 700; font-size: .95rem; }
+.menu-desc { font-size: .76rem; color: var(--dim); line-height: 1.4; }
+.home-menu em {
+  flex: none; font-style: normal; font-size: .74rem; color: var(--dim);
+  padding: .15em .6em; border-radius: 999px; background: rgba(255, 255, 255, .05);
+}
+.home-menu em:empty { display: none; }
+.home-menu em.hot { color: #1a1204; background: var(--score); font-weight: 700; }
+/* 状態は名前の行の右に置き、説明は下の段いっぱいに使う（説明が窮屈にならないように） */
+.home-menu button {
+  display: grid; grid-template-columns: 1fr auto; grid-template-areas: "name state" "desc desc";
+  align-items: center; row-gap: .2rem;
+}
+.menu-text { display: contents; }
+.home-menu .menu-name { grid-area: name; }
+.menu-desc { grid-area: desc; }
+.home-menu em { grid-area: state; }
