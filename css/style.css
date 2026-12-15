@@ -878,10 +878,27 @@ button.admin-row:hover { background: rgba(255, 255, 255, .07); }
 }
 .restore-actions { display: flex; gap: .5rem; flex-wrap: wrap; }
 .restore-actions button[hidden] { display: none; }
-.restore-enter { border-top: 1px solid var(--edge-soft); padding-top: .6rem; }
-.restore-enter summary { cursor: pointer; font-size: .86rem; color: var(--you); }
-.restore-enter p { margin: .5rem 0; }
+/* A・B の見出し（Ver.8.1）。「控えを作る」と「持ってくる」を取り違えないように分ける */
+.restore-head { display: flex; align-items: center; gap: .65rem; }
+.restore-head b { display: block; font-size: .95rem; }
+.restore-head small { display: block; font-size: .74rem; color: var(--dim); margin-top: .1rem; }
+.restore-num {
+  flex: none; display: grid; place-items: center; width: 1.7rem; height: 1.7rem; border-radius: 50%;
+  font-family: var(--font-num); font-weight: 700; font-size: .85rem;
+  color: var(--you); background: var(--you-bg); border: 1px solid var(--you);
+}
+.restore-enter { display: grid; gap: .6rem; border-top: 1px solid var(--edge); padding-top: .9rem; margin-top: .3rem; }
+.restore-enter[hidden] { display: none; }
+.restore-move {
+  padding: .7rem .9rem; border-radius: var(--r-sm);
+  background: var(--you-bg); border-left: 3px solid var(--you); font-size: .85rem;
+}
+.restore-move ol { margin: .4rem 0 0; padding-left: 1.3rem; line-height: 1.75; }
+.restore-url { font-family: var(--font-num); color: var(--you); word-break: break-all; }
+.restore-label { font-size: .8rem; color: var(--dim); margin-bottom: -.3rem; }
+.restore-note { margin: 0; font-size: .76rem; color: var(--dim-2); }
 .restore-input { display: flex; gap: .5rem; }
+.restore-input button { flex: none; }
 .restore-input input {
   flex: 1; min-width: 0; font-family: var(--font-num); letter-spacing: .08em; text-transform: uppercase;
 }
@@ -890,6 +907,8 @@ button.admin-row:hover { background: rgba(255, 255, 255, .07); }
 .gift-row { display: flex; align-items: center; gap: .5rem; margin-bottom: .8rem; }
 .gift-row input { flex: 1; min-width: 0; }
 .gift-preview { min-width: 5rem; }
+.notice-steps { margin: .2rem 0 .6rem; padding: .7rem .9rem .7rem 2.1rem; line-height: 1.8; font-size: .88rem;
+  border-radius: var(--r-sm); background: var(--you-bg); }
 .notice-chip { display: flex; align-items: center; gap: .7rem; margin: .4rem 0 .8rem; }
 .notice-chip .title-chip { font-size: .9rem; padding: .1em .75em; }
 .result-protect { text-align: center; margin: .2rem 0 0; font-size: .78rem; }

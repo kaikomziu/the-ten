@@ -817,6 +817,12 @@
         sh.appendChild(box);
       }
       sh.appendChild(el('p', 'notice-body', o.body));
+      // 手順のあるお知らせ（Ver.8.1 引っ越し案内）
+      if (o.steps) {
+        var ol = el('ol', 'notice-steps');
+        o.steps.forEach(function (s) { ol.appendChild(el('li', null, s)); });
+        sh.appendChild(ol);
+      }
       if (o.extra) sh.appendChild(el('p', 'muted', o.extra));
       var act = el('div', 'actions');
       // 行き先のあるお知らせ（Ver.4.0：大会の準備完了 → 大会へ）
@@ -825,7 +831,7 @@
         go.onclick = function () { close(); if (o.onClose) o.onClose(); o.action.run(); };
         act.appendChild(go);
       }
-      var ok = el('button', o.action ? 'ghost' : 'primary', o.action ? '閉じる' : 'OK');
+      var ok = el('button', o.action ? 'ghost' : 'primary', o.closeLabel || (o.action ? '閉じる' : 'OK'));
       // 閉じたことを呼び出し側へ伝える（Ver.3.5）。受け取った側は既読にする。
       ok.onclick = function () { close(); if (o.onClose) o.onClose(); };
       act.appendChild(ok);

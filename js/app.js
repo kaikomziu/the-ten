@@ -55,11 +55,16 @@
       if (res.fresh && online.ok) {
         notices.push({
           title: 'Netlify 版で遊んでいた方へ',
-          body: 'THE TEN は the-ten-game.netlify.app から、このアドレスに引っ越しました。' +
-                '前のサイトで遊んでいたデータは、復元コードを使うとそのまま持ってこられます。',
-          extra: '前のサイトの「設定」→「復元コード」でコードを発行し、ここの「設定」で入力してください。' +
-                 'はじめて遊ぶ方は、このまま閉じて大丈夫です。',
-          action: { label: '復元コードを入れる', run: function () { App.openRestoreInput(); } }
+          body: 'THE TEN は新しいアドレスに引っ越しました。前のサイトのデータは、復元コードでそのまま持ってこられます。',
+          steps: [
+            '前のサイト（the-ten-game.netlify.app）を開く',
+            '「設定」→「復元コード」で、コードを発行する',
+            'ここで「復元コードを入れる」を押して、そのコードを入れる'
+          ],
+          extra: 'はじめて遊ぶ方は「はじめて遊ぶ」を押してください。あとからでも「設定」でいつでも入れられます。',
+          // 復元に進む人には、残りのお知らせ（記念ダイヤなど）は出さない。いまの仮のデータあてなので紛らわしい
+          action: { label: '復元コードを入れる', run: function () { notices.length = 0; App.openRestoreInput(); } },
+          closeLabel: 'はじめて遊ぶ'
         });
       }
       if (res.retiredNotice) {
@@ -87,7 +92,8 @@
       (function showNext() {
         var next = notices.shift();
         if (!next) return;
-        next.onClose = showNext;             // 閉じたら次を出す
+        // 閉じたら次を出す。行き先のボタン（action.run）が先に動けるよう、ひと呼吸おく
+        next.onClose = function () { setTimeout(showNext, 0); };
         setTimeout(function () { UI.notice(next); }, 400);
       })();
 
@@ -140,7 +146,6 @@
       this.show('settings');
       var box = $('restore-enter');
       if (!box) return;
-      box.open = true;
       box.scrollIntoView({ block: 'center' });
       var input = $('restore-input');
       if (input) input.focus();
