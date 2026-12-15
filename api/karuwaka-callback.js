@@ -30,7 +30,9 @@ module.exports = async (req, res) => {
       code_verifier: c.tt_kg_pkce
     });
     // 秘密のキーを使うアプリとして登録したときだけ送る（無くても PKCE で動く）
-    if (process.env.KG_CLIENT_SECRET) form.set('client_secret', process.env.KG_CLIENT_SECRET);
+    // KG_SERCET_ID は、最初に Vercel へ登録したときの名前（つづり違い）。どちらでも読む
+    const secret = process.env.KG_CLIENT_SECRET || process.env.KG_SERCET_ID;
+    if (secret) form.set('client_secret', secret);
     const tok = await fetch(TOKEN, {
       method: 'POST',
       headers: { 'Content-Type': 'application/x-www-form-urlencoded', Accept: 'application/json' },
