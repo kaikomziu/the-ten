@@ -619,6 +619,23 @@
         <button class="primary small" id="oauth-github-login" type="button">GitHub でログイン</button>
         <button class="ghost tiny" id="oauth-github-unlink" type="button" hidden>外す</button>
       </div>
+      <div class="acct" id="acct-box">
+        <div class="oauth-row">
+          <span class="oauth-mark oauth-acct" aria-hidden="true">ID</span>
+          <span class="oauth-name">ID とパスワード<em class="oauth-state" id="acct-state"></em></span>
+          <button class="ghost tiny" id="acct-logout" type="button" hidden>この端末でログアウト</button>
+          <button class="ghost tiny" id="acct-delete" type="button" hidden>消す</button>
+        </div>
+        <form class="acct-form" id="acct-form" autocomplete="on">
+          <input id="acct-id" name="username" autocomplete="username" placeholder="ID（英小文字・数字・_、3〜20文字）" maxlength="20" spellcheck="false" autocapitalize="none">
+          <input id="acct-pw" name="password" type="password" autocomplete="current-password" placeholder="パスワード（8文字以上）" maxlength="100">
+          <div class="acct-btns">
+            <button class="primary small" id="acct-login" type="submit">ログイン</button>
+            <button class="ghost small" id="acct-register" type="button">この ID で作る</button>
+          </div>
+          <p class="muted acct-note">「作る」と、いまのデータがこの ID に結びつきます。別の端末で同じ ID でログインすると、このデータで遊べます。パスワードは忘れると戻せないので、控えておいてください。</p>
+        </form>
+      </div>
     </div>
     <div class="sub">復元コード</div>
     <div class="restore" id="restore-box">
@@ -643,7 +660,7 @@
             <li>出てきた16文字のコードを、下の欄に入れる</li>
           </ol>
         </div>
-        <p class="restore-note">別の端末で GitHub ログインをしていた方は、上の「ログイン」のボタンを押すだけで戻れます。</p>
+        <p class="restore-note">別の端末で GitHub や ID でログインしていた方は、上の「ログイン」のボタンを押すだけで戻れます。</p>
         <label class="restore-label" for="restore-input">復元コード（16文字）</label>
         <div class="restore-input">
           <input type="text" id="restore-input" placeholder="XXXX-XXXX-XXXX-XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false" inputmode="text">

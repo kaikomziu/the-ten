@@ -52,8 +52,22 @@ function verify(token, secret, now) {
 function makeSession(user, secret, now) {
   return sign({ id: user.id, login: user.login, exp: (now || Date.now()) + SESSION_DAYS * 864e5 }, secret);
 }
-function readSession(req) {
-  return verify(parseCookies(req).tt_gh, env('TT_SESSION_SECRET'));
+function readSession(req, name) {
+  return verify(parseCookies(req)[name || 'tt_gh'], env('TT_SESSION_SECRET'));
+}
+
+/* ---------- パスワード（scrypt。ID とパスワードのアカウント用） ---------- */
+function hashPassword(pw) {
+  const salt = crypto.randomBytes(16);
+  const h = crypto.scryptSync(pw, salt, 32, { N: 16384, r: 8, p: 1 });
+  return 's1.' + b64u(salt) + '.' + b64u(h);
+}
+function checkPassword(pw, stored) {
+  const [v, salt, h] = String(stored).split('.');
+  if (v !== 's1') return false;
+  const want = Buffer.from(h, 'base64url');
+  const got = crypto.scryptSync(pw, Buffer.from(salt, 'base64url'), want.length, { N: 16384, r: 8, p: 1 });
+  return crypto.timingSafeEqual(want, got);
 }
 
 /* ---------- 暗号化（AES-256-GCM） ---------- */
@@ -100,5 +114,5 @@ function json(res, status, obj) {
 
 module.exports = {
   env, parseCookies, cookie, sign, verify, makeSession, readSession,
-  encrypt, decrypt, rpc, json, CODE_RE, SESSION_DAYS
+  hashPassword, checkPassword, encrypt, decrypt, rpc, json, CODE_RE, SESSION_DAYS
 };

@@ -921,7 +921,7 @@
     }
     var en = TT.OAuth.ENABLED;
     var any = en.some(function (x) { return k[x]; });
-    var names = en.map(function (x) { return TT.OAuth.KINDS[x].label; }).join(' か ');
+    var names = en.map(function (x) { return TT.OAuth.KINDS[x].label; }).concat(['ID とパスワード']).join(' か ');
     $('oauth-lead').textContent = !online
       ? 'ログインはオンライン接続時に使えます。'
       : any
@@ -942,8 +942,23 @@
     });
   };
 
+  UI.renderAccount = function () {
+    var online = !!TT.Online.ready;
+    var paint = function () {
+      var id = UI._acct;
+      $('acct-state').textContent = id ? 'ログイン済み（' + id + '）' : '';
+      $('acct-state').classList.toggle('on', !!id);
+      $('acct-form').hidden = !online || !!id;
+      $('acct-logout').hidden = !online || !id;
+      $('acct-delete').hidden = !online || !id;
+    };
+    paint();
+    if (online) App.accountStatus().then(function (id) { if (id !== UI._acct) { UI._acct = id; paint(); } });
+  };
+
   UI.renderRestore = function (ctx) {
     UI.renderOAuth();
+    UI.renderAccount();
     var online = !!TT.Online.ready;
     var linked = online && TT.Online.isLinked();
     var saved = online ? ctx.savedRestoreCode() : null;

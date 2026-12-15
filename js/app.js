@@ -451,6 +451,39 @@
           UI.renderRestore(App);
         };
       });
+      // ID とパスワード（Ver.8.1）
+      var acctBusy = function (on) { ['acct-login', 'acct-register'].forEach(function (x) { $(x).disabled = on; }); };
+      $('acct-form').onsubmit = async function (ev) {
+        ev.preventDefault(); acctBusy(true);
+        try {
+          var r = await App.accountLogin($('acct-id').value, $('acct-pw').value);
+          if (r.same) UI.toast('ログインしました（' + r.id + '）');
+          else if (r.cancelled) UI.toast('切り替えませんでした');
+          $('acct-pw').value = '';
+        } catch (e) { UI.toast(e.message); }
+        acctBusy(false); UI.renderRestore(App);
+      };
+      $('acct-register').onclick = async function () {
+        var pw = $('acct-pw').value;
+        if (pw.length >= 8 && prompt('確認のため、もう一度パスワードを入れてください') !== pw) { UI.toast('パスワードが一致しませんでした'); return; }
+        acctBusy(true);
+        try {
+          var id = await App.accountRegister($('acct-id').value, pw);
+          $('acct-pw').value = '';
+          UI.toast('ID「' + id + '」を作りました。いまのデータはそのままです');
+        } catch (e) { UI.toast(e.message); }
+        acctBusy(false); UI.renderRestore(App);
+      };
+      $('acct-logout').onclick = async function () {
+        try { await App._acct({ action: 'logout' }); UI.toast('この端末でログアウトしました（データはそのままです）'); } catch (e) { UI.toast(e.message); }
+        UI.renderRestore(App);
+      };
+      $('acct-delete').onclick = async function () {
+        var pw = prompt('ID を消します。データと復元コードは残りますが、この ID ではログインできなくなります。\n消すならパスワードを入れてください');
+        if (!pw) return;
+        try { await App._acct({ action: 'delete', password: pw }); UI.toast('ID を消しました'); } catch (e) { UI.toast(e.message); }
+        UI.renderRestore(App);
+      };
       $('restore-issue').onclick = async function () {
         var btn = this; btn.disabled = true;
         try { await App.issueRestoreCode(); UI.renderRestore(App); UI.toast('発行しました。忘れずに控えてください'); }
@@ -1103,6 +1136,7 @@
       // GitHub に預けていたら、新しいコードに差し替える（古いコードはもう使えない）
       var gh = await this.githubStatus();
       if (gh.loggedIn && gh.code === old) { try { await this._githubPut(next); } catch (e) { UI.toast(e.message); } }
+      if (await this.accountStatus()) { try { await this._acct({ action: 'update', code: next }); } catch (e) { UI.toast(e.message); } }
       return next;
     },
 
@@ -1175,6 +1209,45 @@
         }
       } catch (e) { UI.toast(e.message); }
       if (UI.renderRestore) UI.renderRestore(App);
+    },
+
+    /* ---------------- ID とパスワード（Ver.8.1） ----------------
+     * 仕組みは GitHub と同じ（api/account.js）。ID とパスワードに復元コードを預ける。 */
+    async _acct(body) {
+      var r = await fetch('/api/account', {
+        method: 'POST', credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body)
+      });
+      var j = await r.json().catch(function () { return {}; });
+      if (!r.ok) throw new Error(j.error || '失敗しました（' + r.status + '）');
+      return j;
+    },
+    async accountStatus() {
+      try {
+        var r = await fetch('/api/account', { cache: 'no-store', credentials: 'same-origin' });
+        return r.ok ? (await r.json()).id : null;
+      } catch (e) { return null; }
+    },
+    async accountRegister(id, password) {
+      if (!TT.Online.ready) throw new Error('オンライン接続時に使えます');
+      var code = this.savedRestoreCode();
+      if (!code) {
+        if (TT.Online.isLinked()) throw new Error('この端末に復元コードの控えが無いので作れません。コードを発行した端末で作ってください');
+        code = await this.issueRestoreCode();
+      }
+      var j = await this._acct({ action: 'register', id: id, password: password, code: code });
+      return j.id;
+    },
+    async accountLogin(id, password) {
+      if (!TT.Online.ready) throw new Error('オンライン接続時に使えます');
+      var j = await this._acct({ action: 'login', id: id, password: password });
+      if (j.code === this.savedRestoreCode()) return { id: j.id, same: true };
+      if (!confirm('ID「' + j.id + '」のデータに切り替えますか？\nいまこの端末で遊んでいるデータは使えなくなります。')) {
+        await this._acct({ action: 'logout' });
+        return { cancelled: true };
+      }
+      await this.restoreFromCode(j.code);
+      return { id: j.id, switched: true };
     },
 
     async githubLogout() {
