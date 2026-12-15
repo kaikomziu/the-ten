@@ -1985,3 +1985,46 @@ input[type=range] { accent-color: var(--you); }
 }
 .tap-pad:disabled { opacity: .7; cursor: default; }
 @keyframes tap-pulse { from { transform: scale(1); } to { transform: scale(1.02); } }
+
+/* ============================ 見やすさの整理（Ver.8.1） ============================ */
+
+/* ホームの見出し：入口を「ひとりで／人と／イベント…」の目的で分ける */
+.home-sec {
+  display: flex; align-items: baseline; gap: .6rem; flex-wrap: wrap;
+  margin: 0 0 .6rem; padding-left: .1rem;
+  font-size: .95rem; font-weight: 700; letter-spacing: .04em; color: var(--ink);
+}
+.home-sec::before {
+  content: ""; align-self: center; width: .55rem; height: .55rem; border-radius: 2px;
+  background: linear-gradient(135deg, var(--you), var(--foe));
+}
+.home-sec small { font-size: .74rem; font-weight: 400; color: var(--dim); letter-spacing: 0; }
+.home-menu { margin-bottom: 1.4rem; }
+.home-menu:last-child { margin-bottom: 0; }
+
+/* 対戦画面：得点の見出しと、いまやることの一行 */
+.pips-wrap { display: inline-flex; align-items: center; gap: .4rem; }
+.pips-wrap small { font-size: .7rem; color: var(--dim); }
+.match-hint {
+  margin: .1rem 0 0; min-height: 1.6em; text-align: center;
+  font-size: .9rem; font-weight: 700; color: var(--dim-2); transition: color .2s;
+}
+.match-hint.on { color: var(--you); }
+.clash .slot .slot-empty { font-size: .78rem; line-height: 1.4; color: var(--dim-2); text-align: center; padding: 0 .4rem; }
+.counts { font-size: .78rem; color: var(--dim); }
+@media (max-width: 520px) {
+  .match-hint { font-size: .82rem; }
+  .side-bar { gap: .5rem; }
+}
+/* 期間外でボスバトルが隠れているとき、カオスマッチを段いっぱいに */
+.home-modes .mode[hidden] + .mode:last-child { grid-column: 1 / -1; }
+@media (min-width: 680px) { .home-menu button:last-child:nth-child(odd) { grid-column: 1 / -1; } }
+/* 画面の使いかたの一行（Ver.8.1） */
+.howto {
+  margin: -.2rem 0 1rem; padding: .55rem .8rem; border-radius: var(--r-sm);
+  font-size: .82rem; line-height: 1.65; color: var(--dim);
+  background: rgba(255, 255, 255, .03); border-left: 3px solid var(--you);
+}
+.howto b { color: var(--ink); }
+.home-back { margin-right: auto; margin-left: .4rem; }
+@media (max-width: 520px) { .brand-name, .brand-ver { display: none; } }

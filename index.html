@@ -20,6 +20,7 @@
     <span class="brand-name">THE&nbsp;TEN</span>
     <span class="brand-ver" id="brand-ver"></span>
   </button>
+  <button class="ghost small home-back" id="home-back" type="button" hidden>‹ ホーム</button>
   <div class="topbar-right">
     <span class="conn" id="conn-badge">ローカル</span>
     <span class="gems" id="gem-count" title="ダイヤ">0</span>
@@ -54,6 +55,7 @@
     </button>
   </nav>
 
+  <h2 class="home-sec"><span>ひとりで遊ぶ</span><small>CPU が相手。オフラインでも遊べます</small></h2>
   <nav class="home-modes">
     <button class="mode" data-go="cpu">
       <span class="mode-name">ひとりで練習</span>
@@ -73,6 +75,9 @@
         <span class="mode-badge" id="home-tower-floor">1F</span>
       </span>
     </button>
+  </nav>
+  <h2 class="home-sec"><span>人と対戦する</span><small>オンライン</small></h2>
+  <nav class="home-modes">
     <button class="mode net" data-go="free">
       <span class="mode-name">フリーマッチ</span>
       <span class="mode-desc">ランダムな相手と対戦して腕試し！</span>
@@ -89,6 +94,9 @@
       <span class="mode-name">フレンドマッチ</span>
       <span class="mode-desc">あいことばを合わせて友達と対戦しよう！</span>
     </button>
+  </nav>
+  <h2 class="home-sec"><span>イベント・特別ルール</span></h2>
+  <nav class="home-modes">
     <button class="mode net event" data-go="boss" id="home-boss">
       <span class="mode-flag">期間限定イベント</span>
       <span class="mode-name" id="home-boss-name">ボスバトル</span>
@@ -107,16 +115,23 @@
     </button>
   </nav>
 
+  <h2 class="home-sec"><span>集める・育てる</span></h2>
   <nav class="home-menu">
-    <button data-go="shared"><span>みんなのデッキ</span><em id="home-shared-state">—</em></button>
-    <button data-go="board"><span>掲示板</span><em id="home-board-state">—</em></button>
     <button data-go="collection"><span>カード鑑賞</span><em id="home-collect-state">0 / 19</em></button>
     <button data-go="mission"><span>ミッション</span><em id="home-mission-state">—</em></button>
+    <button data-go="shop"><span>ショップ</span><em id="home-shop-state">—</em></button>
+    <button data-go="minigames"><span>ミニゲーム</span><em id="home-mini-state">—</em></button>
+  </nav>
+  <h2 class="home-sec"><span>みんなと</span><small>オンライン</small></h2>
+  <nav class="home-menu">
     <button data-go="ranking"><span>ランキング</span><em id="home-rank-state">—</em></button>
     <button data-go="friends"><span>フレンド</span><em id="home-friend-state">—</em></button>
-    <button data-go="minigames"><span>ミニゲーム</span><em id="home-mini-state">—</em></button>
-    <button data-go="shop"><span>ショップ</span><em id="home-shop-state">—</em></button>
+    <button data-go="shared"><span>みんなのデッキ</span><em id="home-shared-state">—</em></button>
+    <button data-go="board"><span>掲示板</span><em id="home-board-state">—</em></button>
     <button data-go="tournaments"><span>大会</span><em id="home-tourney-state">—</em></button>
+  </nav>
+  <h2 class="home-sec"><span>そのほか</span></h2>
+  <nav class="home-menu">
     <button data-go="rules"><span>ルール確認</span><em id="home-rules-state">—</em></button>
     <button data-go="settings"><span>設定</span><em id="home-record">0勝0敗</em></button>
   </nav>
@@ -424,8 +439,8 @@
   <div class="side foe">
     <div class="side-bar">
       <span class="side-name" id="foe-name">相手</span>
-      <span class="pips" id="foe-pips"></span>
-      <span class="counts"><b id="foe-deck">0</b>山 <b id="foe-trash">0</b>捨</span>
+      <span class="pips-wrap" title="勝利ポイント。先に全部そろえた方の勝ち"><small>得点</small><span class="pips" id="foe-pips"></span></span>
+      <span class="counts">山札 <b id="foe-deck">0</b>　捨て札 <b id="foe-trash">0</b></span>
     </div>
     <div class="hand small" id="foe-hand"></div>
     <div class="progzone" id="foe-prog"></div>
@@ -436,11 +451,12 @@
       <span id="round-label">ラウンド 1</span>
       <span id="turn-timer" class="timer"></span>
     </div>
+    <p class="match-hint" id="match-hint" aria-live="polite"></p>
 
     <div class="clash">
-      <div class="slot foe" id="slot-foe"><div class="slot-empty">—</div></div>
+      <div class="slot foe" id="slot-foe"><div class="slot-empty">相手のカード</div></div>
       <div class="verdict" id="verdict"><span class="verdict-vs">対</span></div>
-      <div class="slot self" id="slot-self"><div class="slot-empty">—</div></div>
+      <div class="slot self" id="slot-self"><div class="slot-empty">あなたのカード</div></div>
     </div>
 
     <ol class="ladder" id="ladder">
@@ -458,8 +474,8 @@
     <div class="hand" id="self-hand"></div>
     <div class="side-bar">
       <span class="side-name" id="self-name">あなた</span>
-      <span class="pips" id="self-pips"></span>
-      <span class="counts"><b id="self-deck">0</b>山 <b id="self-trash">0</b>捨</span>
+      <span class="pips-wrap" title="勝利ポイント。先に全部そろえた方の勝ち"><small>得点</small><span class="pips" id="self-pips"></span></span>
+      <span class="counts">山札 <b id="self-deck">0</b>　捨て札 <b id="self-trash">0</b></span>
       <button class="ghost tiny" id="match-quit">投了</button>
     </div>
   </div>
@@ -475,6 +491,7 @@
         <button class="ghost" id="deck-clear">全部外す</button>
       </div>
     </div>
+    <p class="howto">下の<b>所持カード</b>を押すとデッキに入り、デッキのカードを押すと外れます。<b>10枚</b>で完成。同じ数字は2枚まで、最強の10 は1枚までです。</p>
     <div class="deck-slots" id="deck-slots"></div>
     <div class="deck-status" id="deck-status"></div>
     <div class="deck-current" id="deck-current"></div>

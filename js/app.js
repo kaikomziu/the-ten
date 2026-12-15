@@ -168,6 +168,8 @@
       target.hidden = false;
       this.screen = name;
       window.scrollTo(0, 0);
+      // ホームへ戻る道を、どの画面でも上に出す（Ver.8.1）。対戦中は押し間違えないよう出さない
+      $('home-back').hidden = name === 'home' || name === 'match' || name === 'matching';
 
       if (name === 'home') UI.renderHome(App);
       if (name === 'deck') UI.renderDeck(App);
@@ -276,6 +278,7 @@
       });
 
       $('brand-btn').onclick = function () { if (self.screen !== 'match') self.show('home'); };
+      $('home-back').onclick = function () { self.show('home'); };
       $('top-name').onclick = function () { if (self.screen !== 'match') self.show('settings'); };
 
       /* デッキ */

@@ -84,6 +84,14 @@
   };
   UI.closeSheet = function () { $('overlay').hidden = true; };
 
+  /** 対戦中の「いま何をすればいいか」の一行（Ver.8.1） */
+  UI.matchHint = function (text) {
+    var n = $('match-hint');
+    if (!n) return;
+    n.textContent = text || '';
+    n.classList.toggle('on', !!text);
+  };
+
   UI.pips = function (node, points) {
     clear(node);
     for (var i = 0; i < TT.TARGET_POINTS; i++) {
@@ -325,6 +333,10 @@
     var hand = st.players[seat].hand;
     var box = clear($('self-hand'));
     var legal = o.legal || [];
+    // いま何をすればいいかを、場のすぐ上に言葉で出す（Ver.8.1）
+    if (o.selectable) UI.matchHint(legal.length
+      ? '手札から、出すカードを1枚えらんでください' + (legal.length < hand.length ? '（暗いカードはいま出せません）' : '')
+      : '出せるカードがありません');
     hand.forEach(function (id, i) {
       var node = makeCard(id, { button: !!o.selectable });
       if (o.selectable) {
@@ -339,6 +351,7 @@
         else node.onclick = function () {
           box.querySelectorAll('.card').forEach(function (c) { c.classList.remove('chosen'); });
           node.classList.add('chosen');
+          UI.matchHint('出すカードを決めました');
           o.onPick(i);
         };
       }
@@ -396,8 +409,9 @@
   MatchView.prototype.clearArena = function () {
     ['slot-foe', 'slot-self'].forEach(function (id) {
       var s = clear($(id));
-      s.appendChild(el('div', 'slot-empty', '—'));
+      s.appendChild(el('div', 'slot-empty', id === 'slot-self' ? 'あなたのカード' : '相手のカード'));
     });
+    UI.matchHint('');
     var v = clear($('verdict'));
     v.appendChild(el('span', 'verdict-vs', '対'));
     this.setLadder(0);
@@ -2638,7 +2652,10 @@
         keepScroll(function () { UI.renderDeck(ctx); });
       };
       cell.appendChild(node);
-      cell.appendChild(el('span', 'own', left + '/' + have));
+      // 「入れられる残り / 持っている数」を言葉で（Ver.8.1）
+      var own = el('span', 'own', 'あと' + left + '枚');
+      own.title = '持っている ' + have + ' 枚のうち、デッキに入れられる残り';
+      cell.appendChild(own);
       pool.appendChild(cell);
     });
 
