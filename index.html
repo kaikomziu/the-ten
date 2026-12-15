@@ -134,6 +134,7 @@
   </nav>
   <h2 class="home-sec"><span>そのほか</span></h2>
   <nav class="home-menu">
+    <button data-go="tutorial"><span class="menu-text"><span class="menu-name">チュートリアル</span><small class="menu-desc">遊び方を1ページずつ</small></span><em></em></button>
     <button data-go="rules"><span class="menu-text"><span class="menu-name">ルール確認</span><small class="menu-desc">ルールとカードの効果</small></span><em id="home-rules-state">—</em></button>
     <button data-go="settings"><span class="menu-text"><span class="menu-name">設定</span><small class="menu-desc">名前・音量・復元コード</small></span><em id="home-record">0勝0敗</em></button>
   </nav>
@@ -578,10 +579,27 @@
   </div>
 </section>
 
+<!-- ========================= チュートリアル ========================= -->
+<section class="screen" id="screen-tutorial" hidden>
+  <div class="pane narrow tut">
+    <div class="pane-head"><h2>チュートリアル</h2></div>
+    <div class="tut-body" id="tutorial-body"></div>
+    <div class="tut-dots" id="tutorial-dots"></div>
+    <div class="tut-nav">
+      <button class="ghost" id="tutorial-prev">← 前へ</button>
+      <button class="primary" id="tutorial-next">次へ →</button>
+      <span id="tutorial-end" hidden>
+        <button class="ghost" id="tutorial-home">ホームへ</button>
+        <button class="primary" id="tutorial-play">CPU と練習する</button>
+      </span>
+    </div>
+  </div>
+</section>
+
 <!-- ========================= ルール ========================= -->
 <section class="screen" id="screen-rules" hidden>
   <div class="pane">
-    <div class="pane-head"><h2>ルール確認</h2></div>
+    <div class="pane-head"><h2>ルール確認</h2><button class="ghost small" data-go="tutorial">チュートリアル</button></div>
     <div class="rules-flow">
       <p>手札から1枚ずつ同時に出し、効果を4つのフェーズで順に処理して勝者を決める。ラウンドの勝者が1ポイント。<b>先に4ポイント</b>取れば勝ち。</p>
       <p>効果は<b>基本値の大きい順</b>に解決し、同じ数字ならカード番号の小さい順。基本値はカードに印刷された数字なので、数値を書き換えられても解決順は変わらない。</p>
@@ -793,5 +811,6 @@
 <script src="js/ui.js"></script>
 <script src="js/app.js"></script>
 <script src="js/input.js"></script>
+<script src="js/tutorial.js"></script>
 </body>
 </html>

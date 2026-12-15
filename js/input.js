@@ -92,7 +92,7 @@
       // 小窓を直接隠すことはしない。対戦中の選択（時間切れで自動選択）には無いので閉じない
       var btns = Array.prototype.slice.call(ov.querySelectorAll('button')).filter(visible);
       var close = btns.filter(function (b) {
-        return /^(閉じる|やめる|キャンセル|いいえ|OK|Close|Cancel|No)$/i.test(b.textContent.trim());
+        return /^(閉じる|やめる|キャンセル|いいえ|あとで|OK|Close|Cancel|No|Later)$/i.test(b.textContent.trim());
       }).pop();
       if (close) close.click();
       return;

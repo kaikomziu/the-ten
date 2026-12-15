@@ -2844,6 +2844,14 @@
     for (var i = 1; i < ps.length; i++) eq(ps[i - 1] <= ps[i], true, i + ' 番目が前より安くない');
   });
 
+  test('#190 チュートリアル — ページがあり、最後のページから練習へ進める（Ver.8.10）', function () {
+    if (!TT.Tutorial) return;   // 画面の部品を読み込まない環境では見ない
+    var ps = TT.Tutorial.PAGES;
+    eq(ps.length >= 5, true, 'ページが少なすぎる');
+    eq(!!ps[ps.length - 1].last, true, '最後のページに last の印がない');
+    ps.forEach(function (p, i) { eq(!!(p.title && p.lines && p.lines.length), true, (i + 1) + ' ページ目に題か文がない'); });
+  });
+
   async function runTests(report) {
     var out = [], pass = 0, fail = 0;
     for (var i = 0; i < CASES.length; i++) {

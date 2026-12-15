@@ -2257,3 +2257,35 @@ button:active:not(:disabled) { transform: scale(.97); }
 /* 矢印やゲームパッドで動かしているときだけ、選んでいるボタンをはっきり見せる */
 body.kb-nav :focus { outline: 3px solid var(--you); outline-offset: 3px; }
 body.kb-nav .card:focus { transform: translateY(-6px); }
+
+/* ============================ チュートリアル ============================ */
+.tut-body { min-height: 300px; }
+.tut-step { color: var(--dim); font-size: .78rem; letter-spacing: .05em; }
+.tut-title { font-size: 1.35rem; margin: .2rem 0 .8rem; }
+.tut-fig {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .8rem;
+  background: var(--panel-2); border: 1px solid var(--edge-soft); border-radius: var(--r-sm);
+  padding: 1rem; margin-bottom: .9rem;
+}
+.tut-fig .tut-card { width: 104px; }
+.tut-cap { color: var(--dim); font-size: .85rem; text-align: center; }
+.tut-wide { flex-basis: 100%; }
+.tut-pips { display: flex; gap: .45rem; }
+.tut-pips i { width: 22px; height: 22px; border-radius: 50%; background: var(--you); box-shadow: 0 0 10px var(--you); }
+.tut-fig:has(.tut-pips) { flex-direction: column; }
+.tut-arrow, .tut-vs { color: var(--dim); font-weight: 700; font-size: 1.1rem; }
+.tut-stack, .tut-num {
+  display: grid; justify-items: center; gap: .15rem; min-width: 84px;
+  background: var(--raise); border: 1px solid var(--edge); border-radius: var(--r-sm); padding: .6rem .8rem;
+}
+.tut-stack strong { font-size: 1.1rem; }
+.tut-num strong { font-size: 1.8rem; line-height: 1.1; }
+.tut-stack span, .tut-num span { color: var(--dim); font-size: .75rem; }
+.tut-num.win { border-color: var(--you); box-shadow: 0 0 0 1px var(--you) inset; }
+.tut-text p { margin: .35rem 0; line-height: 1.8; }
+.tut-text b { color: var(--ink); }
+.tut-dots { display: flex; justify-content: center; gap: .35rem; margin: 1rem 0 .6rem; }
+.tut-dot { width: 9px; height: 9px; padding: 0; border-radius: 50%; border: 0; background: var(--edge-lit); cursor: pointer; }
+.tut-dot.on { background: var(--you); width: 22px; border-radius: 5px; }
+.tut-nav { display: flex; justify-content: space-between; gap: .6rem; flex-wrap: wrap; }
+.tut-nav > span { display: flex; gap: .6rem; }

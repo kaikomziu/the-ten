@@ -93,6 +93,15 @@
           extra: '所持ダイヤ ◆' + TT.Profile.data.diamonds
         });
       }
+      // はじめての人には、チュートリアルを案内する（見たことがある端末には出さない）
+      if (res.fresh && !TT.Tutorial.seen()) {
+        notices.push({
+          title: 'はじめての方へ',
+          body: '遊び方を1ページずつ見られるチュートリアルがあります。1分ほどで読めます。',
+          action: { label: 'チュートリアルを見る', run: function () { App.show('tutorial'); } },
+          closeLabel: 'あとで'
+        });
+      }
       if (res.revengeGift) {
         notices.push({
           title: 'お知らせ',
@@ -226,6 +235,7 @@
       if (name === 'pack') UI.renderPack(App);
       if (name === 'mission') UI.renderMissions(App);
       if (name === 'season') UI.renderSeason(App);       // Ver.8.7
+      if (name === 'tutorial') TT.Tutorial.open(App);
       if (name === 'ranking') UI.renderRanking(App);
       if (name === 'friends') UI.renderFriends(App);
       if (name !== 'chat') UI.stopChat();   // チャットの購読は画面を離れたら止める
@@ -371,6 +381,11 @@
       };
 
       /* ミッション */
+      // チュートリアル
+      $('tutorial-prev').onclick = function () { TT.Tutorial.go(self, -1); };
+      $('tutorial-next').onclick = function () { TT.Tutorial.go(self, 1); };
+      $('tutorial-home').onclick = function () { self.show('home'); };
+      $('tutorial-play').onclick = function () { self.startCpu(); };
       // シーズンパス（Ver.8.7）
       $('season-claim-all').onclick = async function () {
         var got = await TT.Profile.claimPassAll();

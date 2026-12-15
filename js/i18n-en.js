@@ -831,6 +831,52 @@
   } });
   I.add({ patterns: [[/^(\d+) 秒$/, '$1 s'], [/^制限時間 (\d+) 秒$/, 'Time limit $1 s']] });
 
+  /* ===================== チュートリアル ===================== */
+  I.add({ exact: {
+    'チュートリアル': 'Tutorial', '遊び方を1ページずつ': 'Learn to play, page by page', '← 前へ': '← Back', '次へ →': 'Next →',
+    'ホームへ': 'Home', 'CPU と練習する': 'Practice vs CPU', 'はじめての方へ': 'New here?', 'あとで': 'Later', 'チュートリアルを見る': 'Open tutorial',
+    '遊び方を1ページずつ見られるチュートリアルがあります。1分ほどで読めます。': 'There\'s a page-by-page tutorial. It takes about a minute.',
+    'THE TEN へようこそ': 'Welcome to THE TEN', '4ポイントで勝ち': '4 points to win', 'はじめの準備': 'Getting ready',
+    'デッキ': 'Deck', '手札': 'Hand', '毎ラウンド': 'Each round', '10枚': '10 cards', '5枚': '5 cards', '1枚引く': 'Draw 1',
+    '1ラウンドの流れ': 'How a round works', 'あなた': 'You', '相手': 'Opponent', '7 のほうが大きいので、相手が1ポイント': '7 is bigger, so your opponent gets 1 point',
+    'カードの効果': 'Card effects', '相手の6': 'Opponent\'s 6', '6 → 3': '6 → 3', '6 が 3 になり、4 のほうが大きくなる': 'The 6 becomes 3, so your 4 is bigger',
+    '大きければ勝ち、とは限らない': 'Bigger doesn\'t always win', '出せないカード': 'Cards you can\'t play',
+    '「封印の4」は、えらんだ数字を次のラウンドに出せなくする': '"Seal 4" stops the chosen number from being played next round',
+    '考える時間': 'Thinking time', 'カードを集めて、デッキを組む': 'Collect cards and build a deck', 'いろいろな遊び方': 'Ways to play', '操作': 'Controls',
+    'さあ、遊んでみよう！': 'Let\'s play!'
+  }, terms: {
+    '2人で同時にカードを1枚ずつ出し合う、<b>数字の勝負</b>のカードゲームです。': 'A card game where 2 players each play one card at the same time — a <b>battle of numbers</b>.',
+    'ラウンドに勝つと1ポイント。<b>先に4ポイント</b>取ったほうの勝ちです。': 'Win a round to get 1 point. <b>First to 4 points</b> wins.',
+    'デッキは<b>10枚</b>。対戦が始まると、そこから<b>5枚</b>が手札になります。': 'Your deck has <b>10 cards</b>. When a battle starts, <b>5</b> of them become your hand.',
+    'ラウンドが終わるたびに、山札から<b>1枚</b>引いて手札に足します。': 'After each round, you draw <b>1</b> card from your deck.',
+    '① 手札から出すカードを1枚えらぶ（相手には見えません）。': '① Choose one card from your hand (your opponent can\'t see it).',
+    '② 2人そろったら、同時に表にする。': '② When both have chosen, the cards are revealed together.',
+    '③ <b>数字の大きいほう</b>が1ポイント。同じ数字なら引き分けです。': '③ The <b>bigger number</b> gets 1 point. Same number is a draw.',
+    'ほとんどのカードには<b>効果</b>があり、数字を変えたり、ポイントを増やしたりします。': 'Most cards have <b>effects</b> that change numbers or add points.',
+    '効果で変わったあとの数字（<b>確定値</b>）で勝負します。': 'The number after effects (the <b>final number</b>) decides the round.',
+    'たとえば「切削の4」は、相手のカードの数字を −3 します。': 'For example, "Cut 4" lowers your opponent\'s card by 3.',
+    '「交換の7」は、そのラウンドだけ<b>小さいほうが勝ち</b>になります。': '"Swap 7" makes the <b>smaller number win</b> that round.',
+    'いちばん強い「最強の10」でも、出しどころをまちがえると負けることがあります。': 'Even the strongest "Mightiest 10" can lose if you play it at the wrong time.',
+    'カードの効果は、カードに書いてあるほか、ホームの「ルール確認」でいつでも読めます。': 'Effects are written on each card, and you can read them anytime in "Rules" on the home screen.',
+    '相手の効果で、次のラウンドに出せる数字がしばられることがあります。': 'Your opponent\'s effects can limit which numbers you can play next round.',
+    'いま出せないカードは<b>暗く</b>なり、出せない理由がカードの下に小さく出ます。': 'Cards you can\'t play now are <b>dimmed</b>, with the reason shown small at the bottom.',
+    '出せるカードが1枚もなくなったら負けなので、手札の残り方にも気をつけましょう。': 'If you have no playable cards, you lose — so watch what\'s left in your hand.',
+    'カードをえらぶ時間は、ふつう<b>30秒</b>です。時間切れになると、出せるカードから自動で出ます。': 'You normally have <b>30 seconds</b> to choose. When time runs out, a playable card is picked for you.',
+    'フレンドマッチでは、制限時間を自分たちで決められます。': 'In Friend matches, you can set your own time limit.',
+    '「パック開封」でカードが手に入ります。12時間ごとに1回無料です。': 'Get cards from "Open packs". One is free every 12 hours.',
+    '「デッキ編成」で10枚のデッキを組みます。<b>同じカードは2枚まで、同じ数字も2枚まで</b>です。': 'Build a 10-card deck in "Deck". <b>Up to 2 of the same card, and up to 2 of the same number</b>.',
+    'はじめは、すぐ遊べるデッキが1つ入っています。': 'You start with one ready-to-play deck.',
+    '<b>CPU と練習</b>：まずはここで慣れましょう。': '<b>Practice vs CPU</b>: get used to the game here first.',
+    '<b>タワー</b>・<b>CPU連勝モード</b>：CPU と連戦して上を目指す。': '<b>Tower</b> / <b>CPU Streak</b>: fight CPUs in a row and climb.',
+    '<b>ランクマッチ</b>：レートを上げてランキングへ。1か月ごとのシーズン制です。': '<b>Ranked match</b>: raise your rating and climb the ranking. Seasons last one month.',
+    '<b>フレンドマッチ</b>：同じあいことばを入れた友だちと対戦。': '<b>Friend match</b>: play a friend who enters the same passphrase.',
+    'カードは<b>タップ</b>か<b>クリック</b>で出せます。': '<b>Tap</b> or <b>click</b> a card to play it.',
+    'キーボードなら 1〜9 で手札の左から n 枚目、矢印キーと Enter でも動かせます。': 'On a keyboard, 1–9 plays the nth card from the left; arrow keys and Enter work too.',
+    'ゲームパッドは、十字キーで選んで A で決定、B で戻ります。': 'On a gamepad, use the D-pad to move, A to select, B to go back.',
+    'まずは CPU と練習してみましょう。CPU との対戦では、負けてもレートは下がりません。': 'Start by practicing against the CPU. Losing to the CPU never lowers your rating.',
+    'このチュートリアルは、ホームの「チュートリアル」からいつでも見直せます。': 'You can reopen this tutorial anytime from "Tutorial" on the home screen.'
+  } });
+
   /* ===================== 数字入りの型 ===================== */
   I.add({ patterns: [
     [/^あと\s*(\d+)\s*枚$/, '$1 more cards'],
