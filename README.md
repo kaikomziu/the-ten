@@ -1,6 +1,8 @@
 # THE TEN — Ver. 8.0
 
 > 制作：おふとん（許可を得て かるわか が GitHub に公開）
+>
+> 遊べるページ：https://the-ten-game.vercel.app （Vercel、`$env:NODE_OPTIONS='--require ./scripts/ascii-hostname.cjs'; npx vercel deploy --prod --yes --scope karuwaka-games` で更新）
 
 仕様書 v1.1 の実装に、第二弾パック「伝説の始まり」を足したもの。ビルド不要、フレームワーク不要の素の HTML / CSS / JavaScript。
 
