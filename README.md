@@ -306,6 +306,8 @@ db.collection('users').orderBy('rankedRating', 'desc').limit(100)
 
 ## かるわかGAMES でのログイン（Ver.8.3）
 
+設定画面の「リンク」に、YouTube「製作者 かるわか（@かるわか）」を足しました（おふとんの下）。
+
 設定画面の「ログイン（おすすめ）」に「かるわかGAMES でログイン」を足しました。仕組みは GitHub と同じで、かるわかGAMES のアカウント（`sub`）ごとに復元コードを暗号化して預けます。
 
 - `api/karuwaka-start.js` → かるわかGAMES の認可画面（`kaikomziu.github.io/game-links/authorize.html`）へ送ります。`scope=profile`。PKCE（S256）を使い、`code_verifier` は Cookie に10分だけ置きます。
