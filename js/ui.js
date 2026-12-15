@@ -46,12 +46,25 @@
     node.className = 'card' + (c.program ? ' program' : '');
     if (opts.button) node.type = 'button';
     if (opts.rarity) node.dataset.rarity = String(opts.rarity);
+    node.title = c.name + (c.program ? '（プログラム）' : '（' + c.value + '）') + '\n' + c.text;
+    // 印刷面のあるカードは HTML と CSS で描く（Ver.8.1）。画像を読まないので軽い
+    var printed = TT.cardFace && TT.cardFace(c);
+    if (printed) {
+      node.classList.add('printed', 'pc-' + printed.color);
+      var pf = el('div', 'pf');
+      pf.appendChild(el('b', 'pf-name', c.name));
+      var box = el('span', 'pf-box');
+      box.appendChild(el('span', 'pf-num', printed.num || c.display || String(c.value)));
+      pf.appendChild(box);
+      pf.appendChild(el('span', 'pf-text', printed.text));
+      node.appendChild(pf);
+      return node;
+    }
     var face = el('div', 'face');
     face.appendChild(el('span', 'num' + (c.display ? ' sym' : ''),
       c.program ? 'PRG' : (c.display || String(c.value))));
     face.appendChild(el('span', 'nm', c.name));
     node.appendChild(face);
-    node.title = c.name + (c.program ? '（プログラム）' : '（' + c.value + '）') + '\n' + c.text;
     applyArt(node, shown, opts.rarity);
     return node;
   }

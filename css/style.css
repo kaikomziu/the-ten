@@ -2163,3 +2163,31 @@ button:active:not(:disabled) { transform: scale(.97); }
 #screen-home.quick .core-tile, #screen-home.quick .home-sec,
 #screen-home.quick .mode, #screen-home.quick .home-menu button { animation-duration: .4s; animation-delay: 0s; }
 #screen-home.quick .mode.event { animation: fadeUp .4s var(--ease-out) both, eventPulse 2.4s ease-in-out .6s infinite; }
+
+/* ============================ カードの印刷面（Ver.8.1） ============================
+   以前の PNG と同じ作り：灰の縁・色の地・太字の名前・オレンジの枠に数字・説明文。
+   大きさはすべてカードの幅（cqw）で決めるので、手札でも鑑賞でも同じ比率で縮む。 */
+.card.printed {
+  background: #919191; padding: 0;
+  font-family: "Noto Sans JP", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", Meiryo, sans-serif;
+}
+.card.printed .pf {
+  position: absolute; inset: 1.6cqw;
+  display: grid; grid-template-rows: 24cqw 53cqw 1fr; justify-items: center;
+  background: var(--pc); color: #111;
+}
+.pc-Y { --pc: #ffde59; } .pc-G { --pc: #c1ff72; } .pc-C { --pc: #84d6e4; }
+.pc-P { --pc: #e2a9f1; } .pc-W { --pc: #d9d9d9; }
+.pf-name {
+  align-self: center; font-weight: 800; font-size: 10.5cqw; line-height: 1.1; white-space: nowrap;
+  letter-spacing: -.01em;
+}
+.pf-box {
+  display: grid; place-items: center; width: 77cqw; height: 100%;
+  background: #ffbd59;
+}
+.pf-num { font-weight: 400; font-size: 46cqw; line-height: 1; letter-spacing: -.03em; }
+.pf-text {
+  align-self: start; padding: 6cqw 1.5cqw 0; text-align: center;
+  font-size: 9.4cqw; line-height: 1.38; word-break: break-all;
+}
