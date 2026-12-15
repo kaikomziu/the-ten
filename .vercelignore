@@ -5,3 +5,4 @@ tools
 README.md
 MIGRATION.md
 firestore.rules
+.deploy

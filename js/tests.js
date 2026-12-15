@@ -2839,6 +2839,11 @@
     eq(new TT.MatchRunner({ transport: { mySeat: 'p1' } }).selectMs, TT.SELECT_MS, 'ふだんは 30 秒');
   });
 
+  test('#189 ショップの二つ名は値段の安い順に自動で並ぶ（Ver.8.10）', function () {
+    var ps = TT.Titles.SHOP.map(function (t) { return t.price; });
+    for (var i = 1; i < ps.length; i++) eq(ps[i - 1] <= ps[i], true, i + ' 番目が前より安くない');
+  });
+
   async function runTests(report) {
     var out = [], pass = 0, fail = 0;
     for (var i = 0; i < CASES.length; i++) {

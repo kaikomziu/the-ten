@@ -13,7 +13,7 @@
   'use strict';
   var TT = global.TT;
 
-  /** ショップに並ぶ公式の二つ名。安い順に並べる。 */
+  /** ショップに並ぶ公式の二つ名。書く順番は自由（下で値段の安い順に並べ替える。Ver.8.10） */
   var SHOP_TITLES = [
     // Ver.8.8 で6つ増やした（カード好き〜伝説のプレイヤー）
     { id: 't_beginner', text: '初心者です', price: 10,  note: 'はじめまして。' },
@@ -58,6 +58,9 @@
     { id: 't_friend_10',        text: '人気者',           note: 'フレンドを10人作った証。' },
     { id: 't_tourney_champ',    text: '大会王者',         note: '大会で3回優勝した証。' }
   ];
+
+  // 値段の安い順。同じ値段なら書いた順のまま（sort は安定）
+  SHOP_TITLES.sort(function (a, b) { return a.price - b.price; });
 
   // 公式の二つ名はすべてここから引く。売り物かどうかは price の有無で分かる。
   var SHOP_BY_ID = {};
