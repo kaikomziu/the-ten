@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>THE TEN</title>
+<meta name="theme-color" content="#0a111f">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Azeret+Mono:wght@500;700;800&family=M+PLUS+1:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div id="boot" class="boot"><div class="boot-mark">10</div><p id="boot-msg">読み込み中</p></div>
+
+<header class="topbar" hidden id="topbar">
+  <button class="brand" id="brand-btn" type="button">
+    <span class="brand-mark">10</span>
+    <span class="brand-name">THE&nbsp;TEN</span>
+    <span class="brand-ver" id="brand-ver"></span>
+  </button>
+  <div class="topbar-right">
+    <span class="conn" id="conn-badge">ローカル</span>
+    <span class="gems" id="gem-count" title="ダイヤ">0</span>
+    <button class="ghost" id="top-name" type="button">ゲスト</button>
+  </div>
+</header>
+
+<main id="main" hidden>
+
+<!-- ========================= ホーム ========================= -->
+<section class="screen" id="screen-home">
+  <div class="home-hero">
+    <h1 class="home-title">THE&nbsp;TEN</h1>
+    <p class="home-ver" id="home-ver"></p>
+    <div class="home-level" id="home-level" title="CPUに勝つと5、プレイヤーに勝つと10、パックを開けると10の経験値">
+      <span class="lv-badge"><small>Lv.</small><b id="home-lv">1</b></span>
+      <div class="lv-bar" aria-hidden="true"><i id="home-lv-fill"></i></div>
+      <span class="lv-text" id="home-lv-text">0 / 10 EXP</span>
+    </div>
+  </div>
+
+  <nav class="home-core" aria-label="まずはここから">
+    <button class="core-tile pack" data-go="pack" id="core-pack">
+      <span class="core-kicker">カードを集める</span>
+      <span class="core-name">パック開封</span>
+      <em class="core-state" id="home-pack-state">—</em>
+    </button>
+    <button class="core-tile deck" data-go="deck" id="core-deck">
+      <span class="core-kicker">デッキを組む</span>
+      <span class="core-name">デッキ編成</span>
+      <em class="core-state" id="home-deck-state">未完成</em>
+    </button>
+  </nav>
+
+  <nav class="home-modes">
+    <button class="mode" data-go="cpu">
+      <span class="mode-name">ひとりで練習</span>
+      <span class="mode-desc">CPUと対戦してルールを確かめよう！</span>
+    </button>
+    <button class="mode" data-go="streak">
+      <span class="mode-name">CPU連勝モード</span>
+      <span class="mode-desc">ランダムなCPUと連戦！どこまで勝ち続けられる？</span>
+      <span class="mode-meta">
+        <span class="mode-badge" id="home-streak">0</span>
+      </span>
+    </button>
+    <button class="mode tower" data-go="tower">
+      <span class="mode-name">タワーモード</span>
+      <span class="mode-desc" id="home-tower-desc">挑戦者を倒して塔を登ろう！</span>
+      <span class="mode-meta">
+        <span class="mode-badge" id="home-tower-floor">1F</span>
+      </span>
+    </button>
+    <button class="mode net" data-go="free">
+      <span class="mode-name">フリーマッチ</span>
+      <span class="mode-desc">ランダムな相手と対戦して腕試し！</span>
+    </button>
+    <button class="mode net" data-go="ranked">
+      <span class="mode-name">ランクマッチ</span>
+      <span class="mode-desc">ガチ勝負！勝敗によってレートが変わるぞ！</span>
+      <span class="mode-meta">
+        <span class="mode-badge" id="home-rating">1500</span>
+        <span class="mode-rank" id="home-rank-badge"></span>
+      </span>
+    </button>
+    <button class="mode net" data-go="friend">
+      <span class="mode-name">フレンドマッチ</span>
+      <span class="mode-desc">あいことばを合わせて友達と対戦しよう！</span>
+    </button>
+    <button class="mode net event" data-go="boss" id="home-boss">
+      <span class="mode-flag">期間限定イベント</span>
+      <span class="mode-name" id="home-boss-name">ボスバトル</span>
+      <span class="mode-desc">みんなで1体のボスに挑む！勝つたびに体力を1削れるぞ！</span>
+      <span class="mode-meta">
+        <span class="mode-badge" id="home-boss-hp">—</span>
+      </span>
+    </button>
+    <button class="mode chaos" data-go="chaos">
+      <span class="mode-flag">新システム</span>
+      <span class="mode-name">カオスマッチ</span>
+      <span class="mode-desc">みんなが考えたぶっ飛んだカードで戦う、まったく別のルール！</span>
+      <span class="mode-meta">
+        <span class="mode-badge" id="home-chaos-state">—</span>
+      </span>
+    </button>
+  </nav>
+
+  <nav class="home-menu">
+    <button data-go="shared"><span>みんなのデッキ</span><em id="home-shared-state">—</em></button>
+    <button data-go="board"><span>掲示板</span><em id="home-board-state">—</em></button>
+    <button data-go="collection"><span>カード鑑賞</span><em id="home-collect-state">0 / 19</em></button>
+    <button data-go="mission"><span>ミッション</span><em id="home-mission-state">—</em></button>
+    <button data-go="ranking"><span>ランキング</span><em id="home-rank-state">—</em></button>
+    <button data-go="friends"><span>フレンド</span><em id="home-friend-state">—</em></button>
+    <button data-go="minigames"><span>ミニゲーム</span><em id="home-mini-state">—</em></button>
+    <button data-go="shop"><span>ショップ</span><em id="home-shop-state">—</em></button>
+    <button data-go="tournaments"><span>大会</span><em id="home-tourney-state">—</em></button>
+    <button data-go="rules"><span>ルール確認</span><em id="home-rules-state">—</em></button>
+    <button data-go="settings"><span>設定</span><em id="home-record">0勝0敗</em></button>
+  </nav>
+</section>
+
+<!-- ========================= ボスバトル ========================= -->
+<section class="screen" id="screen-boss" hidden>
+  <div class="pane narrow boss-pane">
+    <div class="pane-head"><h2 id="boss-title">ボスバトル</h2>
+      <button class="ghost small" id="boss-reload" type="button">更新</button>
+    </div>
+    <p class="muted" id="boss-lead"></p>
+    <div class="boss-hp" id="boss-hp-box">
+      <div class="boss-hp-head">
+        <span>ボスの残り体力</span>
+        <b id="boss-hp-text">—</b>
+      </div>
+      <div class="boss-hp-bar"><i id="boss-hp-fill"></i></div>
+      <p class="muted" id="boss-period"></p>
+    </div>
+    <div class="boss-actions" id="boss-actions"></div>
+    <h3 class="sub">与えたダメージ</h3>
+    <div class="boss-rank" id="boss-rank"></div>
+  </div>
+</section>
+
+<!-- ========================= カオスマッチ（Ver.8.0） ========================= -->
+<section class="screen" id="screen-chaos" hidden>
+  <div class="pane narrow chaos-pane">
+    <div class="pane-head"><h2>カオスマッチ</h2></div>
+    <p class="muted" id="chaos-lead">公式サーバーでみんなが考えたカードを、そのまま使えるようにした遊びです。ふつうの対戦とはルールもデッキも別で、レートも勝敗も動きません。</p>
+    <div class="chaos-deckline" id="chaos-deckline"></div>
+    <div class="chaos-actions" id="chaos-actions"></div>
+    <h3 class="sub">カオス専用カード</h3>
+    <p class="muted">持っていなくても、はじめから全部使えます。</p>
+    <div class="grid" id="chaos-cards"></div>
+  </div>
+</section>
+
+<!-- ========================= カオスデッキ編成 ========================= -->
+<section class="screen" id="screen-chaosdeck" hidden>
+  <div class="pane">
+    <div class="pane-head">
+      <h2>カオスデッキ編成</h2>
+      <div class="pane-actions">
+        <button class="ghost" id="chaosdeck-auto">おまかせ編成</button>
+        <button class="ghost" id="chaosdeck-clear">全部外す</button>
+      </div>
+    </div>
+    <div class="deck-slots" id="chaosdeck-slots"></div>
+    <div class="deck-status" id="chaosdeck-status"></div>
+    <div class="deck-current" id="chaosdeck-current"></div>
+    <h3 class="sub">使えるカード</h3>
+    <p class="muted">カオス専用カードは持っていなくても使えます。ふつうのカードは持っているものだけ。</p>
+    <div class="grid" id="chaosdeck-pool"></div>
+  </div>
+</section>
+
+<!-- ========================= 掲示板 ========================= -->
+<section class="screen" id="screen-board" hidden>
+  <div class="pane narrow board-pane">
+    <div class="pane-head">
+      <h2 id="board-title">掲示板</h2>
+      <div class="pane-actions">
+        <button class="ghost small" id="board-back" type="button" hidden>スレッド一覧へ</button>
+        <button class="primary small" id="board-new-thread" type="button">スレッドを立てる</button>
+      </div>
+    </div>
+    <p class="muted" id="board-note"></p>
+    <div class="thread-list" id="thread-list"></div>
+    <div class="board-list" id="board-list" hidden></div>
+    <div class="board-form" id="board-form" hidden>
+      <textarea id="board-input" rows="3" maxlength="200" placeholder="このスレッドに書き込む（200文字まで）"></textarea>
+      <div class="board-form-foot">
+        <span class="board-count" id="board-count">0 / 200</span>
+        <button class="primary small" id="board-send" type="button">書き込む</button>
+      </div>
+    </div>
+    <button class="ghost small danger board-thread-del" id="board-thread-del" type="button" hidden>このスレッドを消す</button>
+  </div>
+</section>
+
+<!-- ========================= みんなのデッキ ========================= -->
+<section class="screen" id="screen-shared" hidden>
+  <div class="pane">
+    <div class="pane-head">
+      <h2>みんなのデッキ</h2>
+      <div class="pane-actions"><button class="primary small" id="shared-new" type="button">デッキを公開する</button></div>
+    </div>
+    <p class="muted" id="shared-note"></p>
+    <div class="tabs" id="shared-tabs"></div>
+    <div class="shared-list" id="shared-list"></div>
+  </div>
+</section>
+
+<!-- ========================= 管理者：全プレイヤー ========================= -->
+<section class="screen" id="screen-admin" hidden>
+  <div class="pane">
+    <div class="pane-head">
+      <h2>全プレイヤー（管理者）</h2>
+      <button class="ghost small" id="admin-back" type="button">設定へ</button>
+    </div>
+    <p class="muted">最後にオンラインだった順です。一覧に出ない人（オンラインに出たことのない人）は、IDで直接開けます。</p>
+    <div class="admin-tools">
+      <input type="text" id="admin-filter" placeholder="読み込んだ中から名前・IDで絞る">
+      <div class="admin-lookup">
+        <input type="text" id="admin-id" placeholder="プレイヤーIDで開く">
+        <button class="ghost small" id="admin-id-go" type="button">開く</button>
+      </div>
+    </div>
+    <div class="admin-list" id="admin-list"></div>
+    <button class="ghost admin-more" id="admin-more" type="button" hidden>さらに読み込む</button>
+  </div>
+</section>
+
+<!-- ========================= カード売買 ========================= -->
+<section class="screen" id="screen-market" hidden>
+  <div class="pane">
+    <div class="pane-head">
+      <h2>カード売買</h2>
+      <button class="ghost small" id="market-back" type="button">ショップへ</button>
+    </div>
+    <p class="muted" id="market-note"></p>
+    <div class="tabs" id="market-tabs"></div>
+    <div id="market-body"></div>
+  </div>
+</section>
+
+<!-- ========================= ミニゲーム ========================= -->
+<section class="screen" id="screen-minigames" hidden>
+  <div class="pane">
+    <div class="pane-head"><h2>ミニゲーム</h2></div>
+    <p class="muted">カードを使わない小さな遊びです。記録はこの端末に残ります。</p>
+    <div class="mini-list" id="mini-list"></div>
+  </div>
+</section>
+
+<section class="screen" id="screen-mini" hidden>
+  <div class="pane narrow" id="mini-pane"></div>
+</section>
+
+<!-- ========================= ショップ ========================= -->
+<section class="screen" id="screen-shop" hidden>
+  <div class="pane narrow">
+    <div class="pane-head"><h2>ショップ</h2><p class="muted" id="shop-gems"></p></div>
+    <p class="muted">二つ名は名前の横に付く称号です。買ったものは設定から付け替えられます。</p>
+    <button class="shop-market" id="shop-market" type="button">
+      <span class="shop-market-name">カード売買</span>
+      <span class="shop-market-lead">ほかのプレイヤーとダイヤでカードを売り買いする</span>
+    </button>
+    <div class="sub">二つ名</div>
+    <div class="shop-list" id="shop-list"></div>
+  </div>
+</section>
+
+<!-- ========================= 大会 ========================= -->
+<section class="screen" id="screen-tournaments" hidden>
+  <div class="pane">
+    <div class="pane-head">
+      <h2>大会</h2>
+      <div class="pane-actions"><button class="primary small" id="tourney-new">大会作成</button></div>
+    </div>
+    <p class="muted" id="tourney-scope"></p>
+    <div class="tabs" id="tourney-tabs"></div>
+    <div class="tourney-list" id="tourney-list"></div>
+  </div>
+</section>
+
+<section class="screen" id="screen-tourney-new" hidden>
+  <div class="pane narrow">
+    <h2>大会作成</h2>
+    <label class="field"><span>大会名</span><input type="text" id="tn-name" maxlength="24" placeholder="第1回 THE TEN杯"></label>
+    <div class="field-row">
+      <label class="field"><span>レート下限</span><input type="text" id="tn-min" value="0"></label>
+      <label class="field"><span>レート上限</span><input type="text" id="tn-max" value="9999"></label>
+    </div>
+    <label class="field"><span>デッキ制限</span><select id="tn-rule"></select></label>
+    <label class="field"><span>優勝者に与える二つ名</span><input type="text" id="tn-prize" maxlength="12" placeholder="THE TEN杯 王者"></label>
+    <label class="field"><span>賞品のダイヤ（任意）<em class="muted" id="tn-dia-have"></em></span>
+      <input type="number" id="tn-dia" min="0" max="9999" step="1" placeholder="0（出さない）"></label>
+    <p class="muted tn-dia-note">ダイヤは大会を開いた時点で預かり、優勝者に渡します。不成立になったら返ってきます。</p>
+    <div class="field-row">
+      <label class="field"><span>開始日時</span><input type="datetime-local" id="tn-start"></label>
+      <label class="field"><span>終了日時</span><input type="datetime-local" id="tn-end"></label>
+    </div>
+    <p class="muted">開始日時が参加の締切です。そこまでに登録した人で組み合わせが決まります。終了日時までに決勝が終わらなかった大会は、優勝者なしで終了します。</p>
+    <div class="actions">
+      <button class="ghost" id="tn-cancel">やめる</button>
+      <button class="primary" id="tn-create">この内容で開く</button>
+    </div>
+  </div>
+</section>
+
+<section class="screen" id="screen-tourney" hidden>
+  <div class="pane" id="tourney-detail"></div>
+</section>
+
+<!-- ========================= 連勝モード ========================= -->
+<section class="screen" id="screen-streak" hidden>
+  <div class="pane narrow">
+    <h2>CPU連勝モード</h2>
+    <div class="streak-board">
+      <div class="streak-now">
+        <b id="streak-current">0</b>
+        <span>現在の連勝</span>
+      </div>
+      <div class="streak-best">
+        <b id="streak-best">0</b>
+        <span>最高連勝</span>
+      </div>
+    </div>
+    <p class="muted streak-lead">相手は毎回、第一弾「十の輝き」のカードから編成規則に沿って無作為に組まれた10枚です。強さは「ふつう」で固定。勝てば連勝が伸び、負けるか引き分けると 0 に戻ります。</p>
+    <button class="primary" id="streak-go">挑戦する</button>
+  </div>
+</section>
+
+<!-- ========================= タワー ========================= -->
+<section class="screen" id="screen-tower" hidden>
+  <div class="pane">
+    <div class="pane-head">
+      <h2>タワーモード</h2>
+      <p class="muted" id="tower-progress"></p>
+    </div>
+    <p class="muted tower-lead">勝つと次の階が開きます。負けても失うものはありません。一度開いた階には何度でも挑めます。相手のデッキは編成規則に縛られていません。</p>
+    <ol class="tower-list" id="tower-list"></ol>
+  </div>
+</section>
+
+<!-- ========================= ランキング ========================= -->
+<section class="screen" id="screen-ranking" hidden>
+  <div class="pane">
+    <div class="pane-head">
+      <h2>ランキング</h2>
+      <button class="ghost small" id="rank-reload">更新</button>
+    </div>
+    <p class="muted" id="rank-note">読み込み中</p>
+    <div class="rank-self" id="rank-self" hidden></div>
+    <ol class="rank-list" id="rank-list"></ol>
+  </div>
+</section>
+
+<!-- ========================= フレンド ========================= -->
+<section class="screen" id="screen-friends" hidden>
+  <div class="pane">
+    <div class="pane-head">
+      <h2>フレンド</h2>
+      <button class="ghost small" id="friend-reload">更新</button>
+    </div>
+
+    <div class="mycode">
+      <span class="mycode-label">あなたのフレンドコード</span>
+      <div class="mycode-row">
+        <strong id="friend-mycode">————</strong>
+        <button class="ghost small" id="friend-copy">コピー</button>
+      </div>
+      <p class="muted">このコードを相手に伝えると、相手から登録してもらえます。</p>
+    </div>
+
+    <div class="addfriend">
+      <input type="text" id="friend-code-input" maxlength="12" placeholder="フレンドコード" autocomplete="off">
+      <button class="primary" id="friend-add">追加</button>
+    </div>
+
+    <p class="muted" id="friend-note"></p>
+    <div class="friend-list" id="friend-list"></div>
+  </div>
+</section>
+
+<!-- ========================= フレンドチャット ========================= -->
+<section class="screen" id="screen-chat" hidden>
+  <div class="pane chat-pane">
+    <div class="pane-head">
+      <h2 id="chat-title">チャット</h2>
+      <button class="ghost small" id="chat-back">フレンド一覧へ</button>
+    </div>
+    <p class="muted" id="chat-presence"></p>
+    <div class="chat-log" id="chat-log"></div>
+    <div class="chat-input">
+      <input type="text" id="chat-text" maxlength="120" placeholder="メッセージ（120文字まで）" autocomplete="off">
+      <button class="primary" id="chat-send">送信</button>
+    </div>
+  </div>
+</section>
+
+<!-- ========================= マッチング ========================= -->
+<section class="screen" id="screen-matching" hidden>
+  <div class="pane narrow">
+    <h2 id="matching-title">対戦相手を探しています</h2>
+    <div class="spinner" aria-hidden="true"><i></i><i></i><i></i></div>
+    <p class="muted" id="matching-status">待機中</p>
+    <div id="friend-form" hidden>
+      <label class="field">
+        <span>あいことば</span>
+        <input type="text" id="friend-word" maxlength="24" placeholder="あいことば">
+      </label>
+      <button class="primary" id="friend-go">この言葉で待つ</button>
+    </div>
+    <button class="ghost" id="matching-cancel">やめる</button>
+  </div>
+</section>
+
+<!-- ========================= 対戦 ========================= -->
+<section class="screen board" id="screen-match" hidden>
+
+  <div class="side foe">
+    <div class="side-bar">
+      <span class="side-name" id="foe-name">相手</span>
+      <span class="pips" id="foe-pips"></span>
+      <span class="counts"><b id="foe-deck">0</b>山 <b id="foe-trash">0</b>捨</span>
+    </div>
+    <div class="hand small" id="foe-hand"></div>
+    <div class="progzone" id="foe-prog"></div>
+  </div>
+
+  <div class="arena">
+    <div class="arena-head">
+      <span id="round-label">ラウンド 1</span>
+      <span id="turn-timer" class="timer"></span>
+    </div>
+
+    <div class="clash">
+      <div class="slot foe" id="slot-foe"><div class="slot-empty">—</div></div>
+      <div class="verdict" id="verdict"><span class="verdict-vs">対</span></div>
+      <div class="slot self" id="slot-self"><div class="slot-empty">—</div></div>
+    </div>
+
+    <ol class="ladder" id="ladder">
+      <li data-phase="1"><span>使用条件</span></li>
+      <li data-phase="2"><span>数値変更</span></li>
+      <li data-phase="3"><span>勝敗判定</span></li>
+      <li data-phase="4"><span>ポイント</span></li>
+    </ol>
+
+    <div class="log" id="log"></div>
+  </div>
+
+  <div class="side self">
+    <div class="progzone" id="self-prog"></div>
+    <div class="hand" id="self-hand"></div>
+    <div class="side-bar">
+      <span class="side-name" id="self-name">あなた</span>
+      <span class="pips" id="self-pips"></span>
+      <span class="counts"><b id="self-deck">0</b>山 <b id="self-trash">0</b>捨</span>
+      <button class="ghost tiny" id="match-quit">投了</button>
+    </div>
+  </div>
+</section>
+
+<!-- ========================= デッキ編成 ========================= -->
+<section class="screen" id="screen-deck" hidden>
+  <div class="pane">
+    <div class="pane-head">
+      <h2>デッキ編成</h2>
+      <div class="pane-actions">
+        <button class="ghost" id="deck-auto">おまかせ編成</button>
+        <button class="ghost" id="deck-clear">全部外す</button>
+      </div>
+    </div>
+    <div class="deck-slots" id="deck-slots"></div>
+    <div class="deck-status" id="deck-status"></div>
+    <div class="deck-current" id="deck-current"></div>
+    <h3 class="sub">所持カード</h3>
+    <div class="grid" id="deck-pool"></div>
+  </div>
+</section>
+
+<!-- ========================= カード鑑賞 ========================= -->
+<section class="screen" id="screen-collection" hidden>
+  <div class="pane">
+    <div class="pane-head"><h2>カード鑑賞</h2><p class="muted" id="collection-count"></p></div>
+    <div class="tabs" id="collection-tabs"></div>
+    <div class="grid gallery" id="collection-grid"></div>
+  </div>
+</section>
+
+<!-- ========================= パック開封 ========================= -->
+<section class="screen" id="screen-pack" hidden>
+  <div class="pane narrow">
+    <h2>パック開封</h2>
+    <p class="muted" id="pack-lead"></p>
+    <div class="pack-picker" id="pack-picker"></div>
+    <p class="pack-state" id="pack-state"></p>
+    <button class="primary" id="pack-open">開封する</button>
+    <div class="pack-result" id="pack-result"></div>
+  </div>
+</section>
+
+<!-- ========================= ミッション ========================= -->
+<section class="screen" id="screen-mission" hidden>
+  <div class="pane">
+    <div class="pane-head">
+      <h2>ミッション</h2>
+      <button class="primary small" id="mission-claim-all">まとめて受け取る</button>
+    </div>
+    <h3 class="sub">デイリー<em id="mission-reset"></em></h3>
+    <div class="missions" id="mission-daily"></div>
+    <h3 class="sub">ノーマル</h3>
+    <div class="missions" id="mission-normal"></div>
+  </div>
+</section>
+
+<!-- ========================= ルール ========================= -->
+<section class="screen" id="screen-rules" hidden>
+  <div class="pane">
+    <div class="pane-head"><h2>ルール確認</h2></div>
+    <div class="rules-flow">
+      <p>手札から1枚ずつ同時に出し、効果を4つのフェーズで順に処理して勝者を決める。ラウンドの勝者が1ポイント。<b>先に4ポイント</b>取れば勝ち。</p>
+      <p>効果は<b>基本値の大きい順</b>に解決し、同じ数字ならカード番号の小さい順。基本値はカードに印刷された数字なので、数値を書き換えられても解決順は変わらない。</p>
+      <p>出せるカードが1枚もなくなった側は負け。手札を失ってもラウンド終わりのドローで補充できるなら続行する。</p>
+    </div>
+    <h3 class="sub">カード一覧</h3>
+    <div class="rules-list" id="rules-list"></div>
+    <h3 class="sub">テスト</h3>
+    <p class="muted">仕様書9章の裁定例をそのまま検証する。</p>
+    <button class="ghost" id="run-tests">ルール検証を実行</button>
+    <pre class="test-out" id="test-out" hidden></pre>
+  </div>
+</section>
+
+<!-- ========================= 設定 ========================= -->
+<section class="screen" id="screen-settings" hidden>
+  <div class="pane narrow">
+    <h2>設定</h2>
+    <label class="field">
+      <span>プレイヤー名</span>
+      <input type="text" id="set-name" maxlength="16">
+    </label>
+    <div class="online-now" id="online-now">
+      <div class="online-count">
+        <span>いまプレイしている人数</span>
+        <b id="online-count">—</b>
+      </div>
+      <button class="ghost small" id="online-refresh" type="button">更新</button>
+      <div class="friends-online" id="friends-online" hidden></div>
+      <div class="online-names" id="online-names" hidden></div>
+      <div class="admin-mail" id="admin-mail" hidden>
+        <div class="admin-mail-head">メッセージを送る（管理者）</div>
+        <label class="field"><span>送り先のプレイヤーID</span>
+          <input type="text" id="mail-to" placeholder="上の一覧の名前を押すと入ります"></label>
+        <label class="field"><span>本文</span>
+          <textarea id="mail-body" rows="3" maxlength="300" placeholder="300文字まで"></textarea></label>
+        <button class="primary small" id="mail-send" type="button">送る</button>
+        <button class="ghost small admin-open" id="admin-open" type="button">全プレイヤーを見る</button>
+      </div>
+    </div>
+    <label class="field">
+      <span>二つ名</span>
+      <select id="set-title"></select>
+    </label>
+    <label class="field">
+      <span>CPU の強さ</span>
+      <select id="set-level">
+        <option value="easy">ひかえめ</option>
+        <option value="normal" selected>ふつう</option>
+        <option value="hard">全力</option>
+      </select>
+    </label>
+    <label class="field">
+      <span>BGM</span>
+      <select id="set-bgm">
+        <option value="on">鳴らす</option>
+        <option value="off">鳴らさない</option>
+      </select>
+    </label>
+    <label class="field">
+      <span>BGM の音量</span>
+      <input type="range" id="set-volume" min="0" max="100" value="60">
+    </label>
+    <div class="stats" id="set-stats"></div>
+    <p class="muted version-note" id="version-note"></p>
+    <div class="sub">復元コード</div>
+    <div class="restore" id="restore-box">
+      <p class="muted" id="restore-lead"></p>
+      <div class="restore-code" id="restore-code" hidden>
+        <code id="restore-code-text"></code>
+        <button class="ghost small" id="restore-copy" type="button">コピー</button>
+      </div>
+      <p class="restore-warn" id="restore-warn" hidden>このコードは誰にも教えないでください。知っている人なら誰でも、あなたのデータで遊べてしまいます。</p>
+      <div class="restore-actions">
+        <button class="primary small" id="restore-issue" type="button" hidden>復元コードを発行する</button>
+        <button class="ghost small" id="restore-rotate" type="button" hidden>コードを作り直す</button>
+      </div>
+      <details class="restore-enter" id="restore-enter">
+        <summary>別の端末のデータを、この端末に戻す</summary>
+        <p class="muted">復元コードを入れると、この端末はそのデータで遊ぶようになります。いまこの端末にあるデータは使えなくなります。</p>
+        <div class="restore-input">
+          <input type="text" id="restore-input" placeholder="XXXX-XXXX-XXXX-XXXX" autocomplete="off" spellcheck="false">
+          <button class="primary small" id="restore-go" type="button">復元する</button>
+        </div>
+      </details>
+    </div>
+    <div class="sub">リンク</div>
+    <div class="links">
+      <a class="link-row" href="https://www.youtube.com/@%E3%81%8A%E3%81%B5%E3%81%A8%E3%82%93-l9t" target="_blank" rel="noopener noreferrer">
+        <span class="link-kind yt">YouTube</span><span class="link-name">制作者 おふとん</span></a>
+      <a class="link-row" href="https://www.youtube.com/@moon180-m1n" target="_blank" rel="noopener noreferrer">
+        <span class="link-kind yt">YouTube</span><span class="link-name">頼もしい仲間 moon</span></a>
+      <a class="link-row" href="https://discord.com/invite/WwNQ23GAKT" target="_blank" rel="noopener noreferrer">
+        <span class="link-kind dc">Discord</span><span class="link-name">THE TEN サーバー</span></a>
+      <a class="link-row" href="https://line.me/ti/g2/TKE2FAw8YI6zM5BPntSpstkKETS3PTVTT8jhmg" target="_blank" rel="noopener noreferrer">
+        <span class="link-kind ln">LINE</span><span class="link-name">オープンチャット</span></a>
+    </div>
+    <p class="muted my-uid" id="my-uid" hidden></p>
+    <button class="ghost danger" id="set-reset">このブラウザの保存データを消す</button>
+  </div>
+</section>
+
+</main>
+
+<!-- ========================= オーバーレイ ========================= -->
+<div class="overlay" id="overlay" hidden>
+  <div class="sheet" id="sheet"></div>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+<script src="js/firebase-config.js"></script>
+<script src="js/cards.js"></script>
+<script src="js/level.js"></script>
+<script src="js/restore-code.js"></script>
+<script src="js/tower.js"></script>
+<script src="js/titles.js"></script>
+<script src="js/tournament.js"></script>
+<script src="js/tournament-store.js"></script>
+<script src="js/minigames.js"></script>
+<script src="js/market.js"></script>
+<script src="js/market-store.js"></script>
+<script src="js/admin.js"></script>
+<script src="js/shared-decks.js"></script>
+<script src="js/shared-deck-store.js"></script>
+<script src="js/boss.js"></script>
+<script src="js/boss-store.js"></script>
+<script src="js/board.js"></script>
+<script src="js/board-store.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/rng.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/tests.js"></script>
+<script src="js/ai.js"></script>
+<script src="js/profile.js"></script>
+<script src="js/match.js"></script>
+<script src="js/online.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

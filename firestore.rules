@@ -1,0 +1,411 @@
+rules_version = '2';
+
+// THE TEN — Firestore セキュリティルール
+//
+// 仕様書 12.1 のとおり、プロトタイプ段階ではサーバー権威のロジックを持たない。
+// つまり所持カードやレートの改ざんはここでは防げない。このルールが守るのは
+// 「他人のデータを書き換えられないこと」と「対戦中の相手の手を覗けないこと」だけ。
+//
+// 本番に向けるなら、パック開封・レート更新・勝敗確定を Cloud Functions に移し、
+// users の write を false にするのが順当。
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function isSelf(uid) { return signedIn() && request.auth.uid == uid; }
+
+    // ---- プレイヤーデータ ----
+    match /users/{uid} {
+      // 対戦相手の名前とレート、ランキング、フレンドの在席表示のため、
+      // ログインしている人なら誰でも読める。管理者の一覧（Ver.3.6）もこれで読める。
+      //
+      // 注意：この形だと、ダイヤや所持カードを含む持ち物の全体を、
+      // どのプレイヤーでも読めてしまう（管理者だけの情報ではない）。
+      // isSelf(uid) || isAdmin() に絞れば非公開にできるが、そのままでは
+      // ランキングとフレンド一覧が読めなくなる。公開してよい項目だけを
+      // 別の置き場に分けてから絞ること。
+      allow read: if signedIn();
+      allow write: if isSelf(uid);
+    }
+
+    // ---- フレンドコード（Ver.2.1） ----
+    // 誰でも引けるが、書けるのは自分の uid を載せた本人だけ。
+    // いったん取られたコードは書き換えられない（別人が乗っ取れない）。
+    match /friendCodes/{code} {
+      allow read: if signedIn();
+      allow create: if signedIn() && request.resource.data.uid == request.auth.uid;
+      allow update, delete: if signedIn() && resource.data.uid == request.auth.uid;
+    }
+
+    // ---- フレンド関係（Ver.2.1） ----
+    // 2人ぶんを1件の文書で表す。相手のプロフィールを書き換えずに
+    // 相互フレンドを成立させるための入れ物。
+    function isMember(data) {
+      return signedIn() && request.auth.uid in data.members;
+    }
+
+    match /friendLinks/{pairId} {
+      // 管理者はフレンドの組（誰と誰がフレンドか）だけ読める（Ver.3.6）。
+      // 下の messages（チャットの中身）には管理者の読み取りを与えていない。
+      allow read: if isMember(resource.data) || isAdmin();
+      // 登録するのは片方だけ。自分を含む2人ぶんしか作れない。
+      allow create: if signedIn()
+                    && request.auth.uid in request.resource.data.members
+                    && request.resource.data.members.size() == 2;
+      // 未読の印（lastMessageAt / lastMessageFrom）もここに書く。
+      // members を書き換えられないようにしておく。
+      allow update: if isMember(resource.data)
+                    && request.resource.data.members == resource.data.members;
+      allow delete: if isMember(resource.data);
+
+      // チャット。当事者だけが読み書きでき、差出人は詐称できない。
+      match /messages/{msgId} {
+        function link() {
+          return get(/databases/$(database)/documents/friendLinks/$(pairId)).data;
+        }
+        allow read: if isMember(link());
+        allow create: if isMember(link())
+                      && request.resource.data.from == request.auth.uid
+                      && request.resource.data.text is string
+                      && request.resource.data.text.size() <= 120;
+        allow update: if false;
+        allow delete: if isMember(link());
+      }
+    }
+
+    // ---- マッチング待ち行列 ----
+    // 自分のエントリは自由に。相手のエントリは「マッチ成立の書き込み」だけ許す。
+    match /matchQueue/{mode}/entries/{uid} {
+      allow read: if signedIn();
+      allow create, delete: if isSelf(uid);
+      allow update: if isSelf(uid)
+                    || (signedIn()
+                        && resource.data.matchId == null
+                        && request.resource.data.matchId != null);
+    }
+
+    match /friendRooms/{word}/entries/{uid} {
+      allow read: if signedIn();
+      allow create, delete: if isSelf(uid);
+      allow update: if isSelf(uid)
+                    || (signedIn()
+                        && resource.data.matchId == null
+                        && request.resource.data.matchId != null);
+    }
+
+    // ---- 対戦 ----
+    function inMatch(matchId) {
+      let m = get(/databases/$(database)/documents/matches/$(matchId)).data;
+      return signedIn() && (m.players.p1 == request.auth.uid || m.players.p2 == request.auth.uid);
+    }
+
+    // 管理者（Ver.3.4）。自分のプレイヤーID（設定画面の下に出る）をここに入れる。
+    // firebase-config.js の ADMIN_UIDS にも同じものを入れると、画面に名前一覧が出る。
+    // 画面側の設定は見た目の出し分けにすぎない。守っているのはこの関数。
+    function isAdmin() {
+      return signedIn() && request.auth.uid in [
+        'K6AzbHNRFKZO7LGu1ZQ7bExaAMi1'   // おふとん（制作者）。Ver.3.6 で変更
+      ];
+    }
+
+    // 人数を数えるための在席記録。名前を持たないので誰が読んでもよい。
+    match /presence/{uid} {
+      allow read: if signedIn();
+      allow write: if signedIn() && request.auth.uid == uid;
+    }
+
+    // いまプレイしている人の名前。書けるのは本人だけ、読めるのは管理者だけ。
+    match /presenceNames/{uid} {
+      allow read: if isAdmin();
+      allow write: if signedIn() && request.auth.uid == uid;
+    }
+
+    // 管理者からのメッセージ（Ver.3.5）。書けるのは管理者だけ。
+    // 読めて既読にできるのは受け取った本人だけで、既読にする以外は書き換えさせない。
+    match /inbox/{uid}/items/{id} {
+      allow create: if isAdmin();
+      allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
+      allow update: if signedIn() && request.auth.uid == uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['readAt']);
+    }
+
+    // カード売買（Ver.3.5）。出品は本人名義で「出品中」としてしか作れない。
+    // 書き換えは3通りだけ許す：買う（出品中→売れた、売り手以外）、
+    // 取り下げ（出品中→取り下げ、売り手だけ）、代金の受け取り（売れた→受取済、売り手だけ）。
+    // 値段・カード・売り手は、作った後に変えられない。
+    match /market/{id} {
+      function unchanged() {
+        return request.resource.data.price == resource.data.price
+          && request.resource.data.cardId == resource.data.cardId
+          && request.resource.data.rarity == resource.data.rarity
+          && request.resource.data.sellerUid == resource.data.sellerUid;
+      }
+      allow read: if signedIn();
+      allow create: if signedIn()
+        && request.resource.data.sellerUid == request.auth.uid
+        && request.resource.data.status == 'open'
+        && request.resource.data.paid == false;
+      allow update: if signedIn() && unchanged() && (
+        (resource.data.status == 'open' && request.resource.data.status == 'sold'
+          && resource.data.sellerUid != request.auth.uid
+          && request.resource.data.buyerUid == request.auth.uid)
+        || (resource.data.status == 'open' && request.resource.data.status == 'cancelled'
+          && resource.data.sellerUid == request.auth.uid)
+        || (resource.data.status == 'sold' && request.resource.data.status == 'sold'
+          && resource.data.paid == false && request.resource.data.paid == true
+          && resource.data.sellerUid == request.auth.uid)
+      );
+    }
+
+    // 大会の「準備完了」の知らせ（Ver.4.0）。自分の名前で送るものだけ作れる。
+    // 受け取った側の端末が、送り主が本当にいまの対戦相手かを確かめてから見せるので、
+    // 偽の知らせを送られても表示はされない。読んで消せるのは受け取った本人だけ。
+    match /pings/{uid}/items/{id} {
+      allow create: if signedIn()
+        && request.resource.data.fromUid == request.auth.uid
+        && request.resource.data.type == 'tourneyReady'
+        && request.resource.data.fromName is string && request.resource.data.fromName.size() <= 24
+        && request.resource.data.tournamentName is string && request.resource.data.tournamentName.size() <= 40
+        && request.resource.data.tournamentId is string && request.resource.data.tournamentId.size() <= 64
+        && request.resource.data.matchId is string && request.resource.data.matchId.size() <= 32;
+      allow read, delete: if signedIn() && request.auth.uid == uid;
+      allow update: if false;
+    }
+
+    // ボスバトル（Ver.7.2）。みんなで1体の体力を削るイベント。
+    // 体力は「1ずつ減る」ことしか許さない。増やす・一気に減らす・作り直すはできない。
+    // ダメージは自分の行だけ、1ずつしか増やせない。
+    // （勝ったかどうかは各自の端末が決める作りなので、規則で守れるのはここまで）
+    match /bossBattles/{eid} {
+      // 見張るのは「残り体力」ではなく「与えたダメージの合計（dealt）」（Ver.7.6）。
+      // 体力の最大値を変えると残りの数字は意味が変わってしまうため。
+      // dealt を持たない古い記録は、当時の最大値から引いて読む（boss.js の dealtOf と同じ）。
+      function dealtNow() {
+        return resource.data.get('dealt',
+          resource.data.get('hpMax', 0) - resource.data.get('hp', 0));
+      }
+      allow read: if signedIn();
+      allow create: if signedIn()
+        && request.resource.data.dealt is int
+        && request.resource.data.dealt >= 1
+        && request.resource.data.dealt <= 2
+        && request.resource.data.hpMax is int
+        && request.resource.data.hpMax > 0;
+      // 1回の勝ちで増えるのは 1（ふつう）か 2（5連勝以上）。それ以上は通さない。
+      // 減らす（＝みんなの進み具合を巻き戻す）書き込みも通さない。
+      allow update: if signedIn()
+        && request.resource.data.dealt is int
+        && request.resource.data.dealt >= dealtNow()
+        && request.resource.data.dealt <= dealtNow() + 2
+        && request.resource.data.hpMax is int
+        && request.resource.data.hpMax > 0;
+      allow delete: if false;
+
+      match /damage/{uid} {
+        allow read: if signedIn();
+        // 削れる量と同じだけ、自分のダメージも増える（1 か 2）。
+        // 連勝は 1 ずつ増えるか、0 に戻るかのどちらか。最高記録は減らせない。
+        function streakOk(before) {
+          return request.resource.data.get('streak', 0) == 0
+              || request.resource.data.get('streak', 0) == before + 1;
+        }
+        function same(f) {
+          return request.resource.data.get(f, null) == resource.data.get(f, null);
+        }
+        // 報酬の受け取り（Ver.7.6）。「受け取った」印を立てるだけで、
+        // ダメージ・連勝・名前をひとつも動かさない書き込み。1回しか通らない。
+        function claimOnly() {
+          return request.resource.data.get('rewardClaimed', false) == true
+              && resource.data.get('rewardClaimed', false) == false
+              && same('damage') && same('streak') && same('bestStreak') && same('name');
+        }
+        allow create: if signedIn() && request.auth.uid == uid
+          && request.resource.data.damage >= 1 && request.resource.data.damage <= 2
+          && request.resource.data.get('streak', 0) == 1
+          && request.resource.data.get('bestStreak', 0) == 1
+          && request.resource.data.get('rewardClaimed', false) == false
+          && request.resource.data.name is string
+          && request.resource.data.name.size() <= 24;
+        allow update: if signedIn() && request.auth.uid == uid
+          && (
+            claimOnly()
+            || (
+              request.resource.data.damage >= resource.data.damage
+              && request.resource.data.damage <= resource.data.damage + 2
+              && streakOk(resource.data.get('streak', 0))
+              && request.resource.data.get('bestStreak', 0) >= resource.data.get('bestStreak', 0)
+              && request.resource.data.get('bestStreak', 0) >= request.resource.data.get('streak', 0)
+              // 勝ち負けの記録では「受け取った」印を戻せない（二重取りの防止）
+              && same('rewardClaimed')
+            )
+          );
+        allow delete: if false;
+      }
+    }
+
+    // 掲示板（Ver.3.10）。誰でも読めて、誰でも書ける。
+    // 作者IDは本人のものに限る。画面の「運営」の印はこのIDで決めるので、
+    // ここで縛っておけば、名前を真似ても運営にはなりすませない。
+    // 書き込みは後から直せない。消せるのは本人と管理者（荒らし対策）。
+    match /board/{id} {
+      allow read: if signedIn();
+      allow create: if signedIn()
+        && request.resource.data.authorUid == request.auth.uid
+        && request.resource.data.body is string
+        && request.resource.data.body.size() > 0
+        && request.resource.data.body.size() <= 200
+        && request.resource.data.authorName is string
+        && request.resource.data.authorName.size() <= 24;
+      allow update: if false;
+      allow delete: if signedIn()
+        && (resource.data.authorUid == request.auth.uid || isAdmin());
+    }
+
+    // 掲示板のスレッド（Ver.3.11）。「最初の会話」は上の board がそのまま担う。
+    //
+    // 書き込み数（postCount）は、立てた本人がスレッドを消せるかどうかの判断に使う
+    // （まだ誰も書いていない＝1件のときだけ消せる）。数だけを勝手に減らせると、
+    // 話し中のスレッドを消せてしまう。そこで数の増減は、同じまとめ書きの中で
+    // 書き込みが実際に作られた・消えたときだけ通す（lastChangedPostId で確かめる）。
+    // 時刻を未来にして一覧の上に居座ることもできないようにしてある。
+    match /boardThreads/{tid} {
+      function postPath(pid) {
+        return /databases/$(database)/documents/boardThreads/$(tid)/posts/$(pid);
+      }
+      function notFuture(ms) { return ms is number && ms <= request.time.toMillis() + 300000; }
+      allow read: if signedIn();
+      allow create: if signedIn()
+        && request.resource.data.authorUid == request.auth.uid
+        && request.resource.data.title is string
+        && request.resource.data.title.size() > 0 && request.resource.data.title.size() <= 30
+        && request.resource.data.postCount == 1
+        && notFuture(request.resource.data.createdAt)
+        && request.resource.data.lastPostAt == request.resource.data.createdAt
+        && existsAfter(postPath(request.resource.data.lastChangedPostId));
+      allow update: if signedIn()
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['lastPostAt', 'postCount', 'lastChangedPostId'])
+        && notFuture(request.resource.data.lastPostAt)
+        && (
+          (request.resource.data.postCount == resource.data.postCount + 1
+            && !exists(postPath(request.resource.data.lastChangedPostId))
+            && existsAfter(postPath(request.resource.data.lastChangedPostId)))
+          ||
+          (request.resource.data.postCount == resource.data.postCount - 1
+            && exists(postPath(request.resource.data.lastChangedPostId))
+            && !existsAfter(postPath(request.resource.data.lastChangedPostId)))
+        );
+      allow delete: if signedIn()
+        && (isAdmin() || (resource.data.authorUid == request.auth.uid && resource.data.postCount <= 1));
+
+      match /posts/{pid} {
+        allow read: if signedIn();
+        // スレッドの数を同じまとめ書きで増やしたときだけ作れる
+        allow create: if signedIn()
+          && request.resource.data.authorUid == request.auth.uid
+          && request.resource.data.body is string
+          && request.resource.data.body.size() > 0 && request.resource.data.body.size() <= 200
+          && request.resource.data.authorName is string
+          && request.resource.data.authorName.size() <= 24
+          && getAfter(/databases/$(database)/documents/boardThreads/$(tid)).data.lastChangedPostId == pid;
+        allow update: if false;
+        allow delete: if signedIn()
+          && (resource.data.authorUid == request.auth.uid || isAdmin());
+      }
+    }
+
+    // みんなのデッキ（Ver.3.7）。
+    // 投稿は本人名義で、いいね0・10枚・文字数の範囲内でしか作れない。
+    // 書き換えは「いいね」だけ。自分を1人だけ足すか外すかで、
+    // likeCount は常に likedBy の人数と一致しなければならない。
+    // タイトルや中身は、投稿した後に誰も書き換えられない。
+    match /sharedDecks/{id} {
+      function addsMe() {
+        return !(request.auth.uid in resource.data.likedBy)
+          && request.resource.data.likedBy.size() == resource.data.likedBy.size() + 1
+          && request.resource.data.likedBy.toSet()
+               == resource.data.likedBy.toSet().union([request.auth.uid].toSet());
+      }
+      function removesMe() {
+        return (request.auth.uid in resource.data.likedBy)
+          && request.resource.data.likedBy.size() == resource.data.likedBy.size() - 1
+          && request.resource.data.likedBy.toSet()
+               == resource.data.likedBy.toSet().difference([request.auth.uid].toSet());
+      }
+      allow read: if signedIn();
+      allow create: if signedIn()
+        && request.resource.data.authorUid == request.auth.uid
+        && request.resource.data.likeCount == 0
+        && request.resource.data.likedBy.size() == 0
+        && request.resource.data.cards is list && request.resource.data.cards.size() == 10
+        && request.resource.data.title is string
+        && request.resource.data.title.size() > 0 && request.resource.data.title.size() <= 24
+        && request.resource.data.description is string
+        && request.resource.data.description.size() <= 200;
+      allow update: if signedIn()
+        && request.auth.uid != resource.data.authorUid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likedBy', 'likeCount'])
+        && request.resource.data.likeCount == request.resource.data.likedBy.size()
+        && (addsMe() || removesMe());
+      // 消せるのは投稿者本人と管理者（不適切な投稿の削除のため）
+      allow delete: if signedIn()
+        && (resource.data.authorUid == request.auth.uid || isAdmin());
+    }
+
+    // 大会（Ver.3.2）。誰でも開けて誰でも見られる。
+    // 書き換えは主催と参加者、および「これから参加する人」に許す。
+    // 組み合わせの抽選も勝敗の報告も参加者の端末から書くので、
+    // 書き手を主催だけに絞ると大会が進まなくなる。
+    match /tournaments/{tid} {
+      // 賞品のダイヤ（Ver.4.3）。額は開いた後に変えられない。「受け取り済み」「払い戻し済み」は
+      // 一度立てたら戻せず、受け取りは記録された優勝者だけ、払い戻しは主催者だけが立てられる。
+      // （欄の無い以前の大会は、ダイヤ0・どちらも未とみなす）
+      function prizeClaimOk() {
+        return request.resource.data.get('prizeClaimed', false) == resource.data.get('prizeClaimed', false)
+          || (resource.data.get('prizeClaimed', false) == false
+              && request.resource.data.get('prizeClaimed', false) == true
+              && request.auth.uid == resource.data.get('championUid', ''));
+      }
+      function prizeRefundOk() {
+        return request.resource.data.get('prizeRefunded', false) == resource.data.get('prizeRefunded', false)
+          || (resource.data.get('prizeRefunded', false) == false
+              && request.resource.data.get('prizeRefunded', false) == true
+              && request.auth.uid == resource.data.ownerUid);
+      }
+      allow read: if signedIn();
+      allow create: if signedIn() && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.get('prizeClaimed', false) == false
+        && request.resource.data.get('prizeRefunded', false) == false
+        && request.resource.data.get('prizeDiamonds', 0) is int
+        && request.resource.data.get('prizeDiamonds', 0) >= 0
+        && request.resource.data.get('prizeDiamonds', 0) <= 9999;
+      allow update: if signedIn()
+        && request.resource.data.get('prizeDiamonds', 0) == resource.data.get('prizeDiamonds', 0)
+        && prizeClaimOk() && prizeRefundOk();
+      // 預かり中のダイヤがある大会は消せない（消すと、優勝者の受け取るはずのダイヤが消える）
+      allow delete: if signedIn() && resource.data.ownerUid == request.auth.uid
+        && (resource.data.get('prizeDiamonds', 0) == 0
+            || resource.data.get('prizeClaimed', false) || resource.data.get('prizeRefunded', false));
+    }
+
+    match /matches/{matchId} {
+      allow read: if signedIn();
+      allow create: if signedIn();
+      allow update: if inMatch(matchId);
+
+      // 初手の手札。手札は公開情報なので読めてよい（仕様書 6.1）。
+      match /setup/{seat} {
+        allow read: if inMatch(matchId);
+        allow create, update: if inMatch(matchId);
+      }
+
+      // ラウンド。コミットメント方式で秘匿するため、
+      // 読めてもリビール前は相手の手が分からない（仕様書 12.3）。
+      match /rounds/{roundNo} {
+        allow read: if inMatch(matchId);
+        allow create, update: if inMatch(matchId);
+      }
+    }
+  }
+}
