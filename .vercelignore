@@ -1,0 +1,7 @@
+.cert
+scripts
+tools
+.claude
+README.md
+MIGRATION.md
+firestore.rules
