@@ -70,6 +70,9 @@
           if (!snap.exists) return null;
           var d = snap.data();
           delete d._clock;
+          // 起動時の時刻合わせ（syncClock）が _clock だけの文書を先に作るので、
+          // それしか無いときは「保存データなし（＝初回）」として返す（Ver.8.1 修正）
+          if (Object.keys(d).length === 0) return null;
           if (d.lastPackOpenedAt && d.lastPackOpenedAt.toMillis) d.lastPackOpenedAt = d.lastPackOpenedAt.toMillis();
           if (d.missions && d.missions.dailyResetAt && d.missions.dailyResetAt.toMillis) {
             d.missions.dailyResetAt = d.missions.dailyResetAt.toMillis();

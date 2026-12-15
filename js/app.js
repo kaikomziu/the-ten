@@ -48,6 +48,20 @@
          第三弾の配布終了（Ver.3.4）と新パック記念（Ver.5.1）の両方に当たる）ので、
          順番に1つずつ出す。まとめて出すと、あとから出したものが前のものを消してしまう。 */
       var notices = [];
+      /* Netlify 版からの引っ越し案内（Ver.8.1）。
+         新しいアドレスでは前のデータが見えないので、はじめて開いた人にだけ
+         復元コードで持ってこられることを知らせ、入力欄へ案内する。
+         復元コードはオンライン専用なので、オンラインのときだけ出す。 */
+      if (res.fresh && online.ok) {
+        notices.push({
+          title: 'Netlify 版で遊んでいた方へ',
+          body: 'THE TEN は the-ten-game.netlify.app から、このアドレスに引っ越しました。' +
+                '前のサイトで遊んでいたデータは、復元コードを使うとそのまま持ってこられます。',
+          extra: '前のサイトの「設定」→「復元コード」でコードを発行し、ここの「設定」で入力してください。' +
+                 'はじめて遊ぶ方は、このまま閉じて大丈夫です。',
+          action: { label: '復元コードを入れる', run: function () { App.openRestoreInput(); } }
+        });
+      }
       if (res.retiredNotice) {
         var n = res.retiredNotice;
         notices.push({
@@ -119,6 +133,17 @@
       $('topbar').hidden = false;
       $('main').hidden = false;
       this.show('home');
+    },
+
+    /** 設定の「復元コード」入力欄を開く（Ver.8.1 引っ越し案内から） */
+    openRestoreInput() {
+      this.show('settings');
+      var box = $('restore-enter');
+      if (!box) return;
+      box.open = true;
+      box.scrollIntoView({ block: 'center' });
+      var input = $('restore-input');
+      if (input) input.focus();
     },
 
     syncTop() {
