@@ -465,6 +465,33 @@
       };
     },
 
+    /**
+     * 終わったシーズンの順位の報酬（Ver.8.10）。
+     * 順位はオンラインでしか分からないので、締めたあと（オンラインにつながったとき）に別で受け取る。
+     * countAbove(field, rating) は「そのシーズンの欄で自分より上の人数」を返す関数。
+     * 受け取ったら履歴に place を書くので、2回はもらえない。
+     */
+    async claimSeasonPlace(countAbove) {
+      var S = TT.Season, d = this.data;
+      var h = (d.seasonHistory || [])[(d.seasonHistory || []).length - 1];
+      if (!h || h.place !== undefined) return null;
+      var key = S.field(h.season);
+      var final = d[key];
+      if (typeof final !== 'number') { h.place = 0; await this.commit(); return null; }
+      var above = await countAbove(key, final);
+      if (typeof above !== 'number') return null;   // 数えられなかったら次に開いたとき
+      var position = above + 1;
+      h.place = position;
+      var p = S.placeOf(position), badge = S.placeBadge(h.season, position);
+      if (p) {
+        d.diamonds += p.diamonds;
+        var list = Array.isArray(d.titles) ? d.titles : (d.titles = []);
+        if (!list.some(function (t) { return (t && (t.id || t)) === badge.id; })) list.push(badge);
+      }
+      await this.commit();
+      return { season: h.season, position: position, diamonds: p ? p.diamonds : 0, badge: p ? badge : null };
+    },
+
     /** パスの経験値を足す。上がったレベルを返す（保存は呼び出し側の commit でまとめて） */
     gainPassXp(amount) {
       var S = TT.Season;

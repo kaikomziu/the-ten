@@ -51,9 +51,40 @@
   }
 
   /** シーズン終了時の報酬。そのシーズンで一番高かったランクで決まる */
-  var END_REWARD = { bronze: 10, silver: 20, division: 30, gold: 50, master: 80 };
+  var END_REWARD = { bronze: 10, silver: 20, division: 30, gold: 50, master: 150 };   // マスターは 80→150（Ver.8.10）
   function endReward(peakRating) {
     return END_REWARD[TT.rankOf(peakRating).tier] || 0;
+  }
+
+  /* ---------------- 順位別バッジ（Ver.8.10） ----------------
+   * シーズンが終わったときのランキングの順位で、バッジ（二つ名）とダイヤがもらえる。
+   * バッジの id は p<区分>_<シーズン> にして、どこに写しても色が分かるようにする。 */
+  var PLACES = [
+    { key: '1',   max: 1,   label: '1位',    diamonds: 300 },
+    { key: '2',   max: 2,   label: '2位',    diamonds: 200 },
+    { key: '3',   max: 3,   label: '3位',    diamonds: 150 },
+    { key: 't10', max: 10,  label: 'TOP10',  diamonds: 100 },
+    { key: 't100', max: 100, label: 'TOP100', diamonds: 30 }
+  ];
+  function placeOf(position) {
+    if (!position || position < 1) return null;
+    for (var i = 0; i < PLACES.length; i++) if (position <= PLACES[i].max) return PLACES[i];
+    return null;
+  }
+  /** 順位のバッジ（二つ名の形）。100位より下なら null */
+  function placeBadge(seasonId, position) {
+    var p = placeOf(position);
+    if (!p) return null;
+    return {
+      id: 'p' + p.key + '_' + String(seasonId).replace('-', ''),
+      text: 'S' + numberOf(seasonId) + ' ' + p.label,
+      note: 'シーズン ' + numberOf(seasonId) + ' のランクマッチを ' + position + ' 位で終えた証。'
+    };
+  }
+  /** バッジの id から区分（色）を取り出す。順位のバッジでなければ null */
+  function placeKindOf(id) {
+    var m = /^p(1|2|3|t10|t100)_\d{6}$/.exec(String(id || ''));
+    return m ? m[1] : null;
   }
 
   /* ---------------- シーズンパス ----------------
@@ -91,6 +122,7 @@
   TT.Season = {
     idOf: idOf, numberOf: numberOf, endsAt: endsAt, field: field,
     softReset: softReset, endReward: endReward, END_REWARD: END_REWARD,
-    PASS: PASS, xpFor: xpFor, levelOf: levelOf, reward: reward
+    PASS: PASS, xpFor: xpFor, levelOf: levelOf, reward: reward,
+    PLACES: PLACES, placeOf: placeOf, placeBadge: placeBadge, placeKindOf: placeKindOf
   };
 })(typeof window !== 'undefined' ? window : globalThis);

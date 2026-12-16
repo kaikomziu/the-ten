@@ -75,6 +75,8 @@
       return { id: shop.id, text: shop.text, official: true, note: entry.note || shop.note };
     }
     if (!entry.text) return null;
+    var place = TT.Season && TT.Season.placeKindOf ? TT.Season.placeKindOf(entry.id) : null;
+    if (place) return { id: entry.id, text: String(entry.text), official: false, place: place, note: entry.note || '' };
     return {
       id: entry.id, text: String(entry.text), official: false,
       // 運営からの贈り物かどうかは id の頭（g_）で決める（Ver.3.9）。

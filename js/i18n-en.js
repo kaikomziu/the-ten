@@ -877,6 +877,18 @@
     'このチュートリアルは、ホームの「チュートリアル」からいつでも見直せます。': 'You can reopen this tutorial anytime from "Tutorial" on the home screen.'
   } });
 
+  /* ===================== 順位のバッジ（Ver.8.10） ===================== */
+  I.add({ exact: {
+    '運営': 'Staff',
+    'シーズンが終わると、そのシーズンの最高ランクで報酬（ブロンズ◆10・シルバー◆20・ディビジョン◆30・ゴールド◆50・マスター◆150）。': 'When a season ends, you get a reward for your highest rank that season (Bronze ◆10, Silver ◆20, Division ◆30, Gold ◆50, Master ◆150).',
+    'ランキングの順位でも、バッジとダイヤがもらえる（1位◆300・2位◆200・3位◆150・TOP10◆100・TOP100◆30）。バッジは二つ名として付けられる。': 'Your ranking place also earns a badge and diamonds (1st ◆300, 2nd ◆200, 3rd ◆150, TOP10 ◆100, TOP100 ◆30). Badges can be worn as titles.'
+  }, patterns: [
+    [/^S(\d+) 1位$/, 'S$1 1st'], [/^S(\d+) 2位$/, 'S$1 2nd'], [/^S(\d+) 3位$/, 'S$1 3rd'],
+    [/^シーズン (\d+) は (\d+) 位でした！$/, 'Season $1: you finished #$2!'],
+    [/^順位のバッジと ◆(\d+) を受け取りました。バッジは設定の「二つ名」から付けられます。$/, 'You got a place badge and ◆$1. Wear the badge from "Title" in Settings.'],
+    [/^シーズン (\d+) のランクマッチを (\d+) 位で終えた証。$/, 'Finished Season $1 ranked matches at #$2.']
+  ] });
+
   /* ===================== 数字入りの型 ===================== */
   I.add({ patterns: [
     [/^あと\s*(\d+)\s*枚$/, '$1 more cards'],

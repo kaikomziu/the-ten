@@ -2289,3 +2289,26 @@ body.kb-nav .card:focus { transform: translateY(-6px); }
 .tut-dot.on { background: var(--you); width: 22px; border-radius: 5px; }
 .tut-nav { display: flex; justify-content: space-between; gap: .6rem; flex-wrap: wrap; }
 .tut-nav > span { display: flex; gap: .6rem; }
+
+/* ============ 順位のバッジと運営バッジ（Ver.8.10） ============
+   1位＝ダイヤ（水色に光る）、2位＝銀、3位＝銅、TOP10＝紫、TOP100＝紫の縁取り。
+   金は運営の色なので、順位のバッジには使わない。 */
+.title-chip.place { color: #10131c; text-shadow: 0 1px 0 rgba(255, 255, 255, .4); font-weight: 800; }
+.title-chip.place-1 {
+  background: linear-gradient(120deg, #e9fbff 0%, #8fe6ff 30%, #b7c8ff 55%, #e9fbff 75%, #7fd9ff 100%);
+  background-size: 200% 100%; animation: place-shine 3.5s linear infinite;
+  box-shadow: 0 0 0 1px rgba(200, 245, 255, .95) inset, 0 0 12px rgba(127, 226, 255, .55);
+}
+.title-chip.place-2 { background: linear-gradient(135deg, #f4f7fb, #b9c5d6 50%, #e3e9f1); box-shadow: 0 0 0 1px rgba(230, 236, 245, .9) inset; }
+.title-chip.place-3 { background: linear-gradient(135deg, #f1c39f, #c47a45 50%, #e8b083); box-shadow: 0 0 0 1px rgba(240, 190, 150, .9) inset; }
+.title-chip.place-t10 { color: #fff; text-shadow: none; background: linear-gradient(135deg, #a98bff, #6c4ce0); box-shadow: 0 0 0 1px rgba(190, 170, 255, .8) inset; }
+.title-chip.place-t100 { color: #cbb8ff; text-shadow: none; font-weight: 700; background: rgba(169, 139, 255, .12); box-shadow: 0 0 0 1px rgba(169, 139, 255, .6) inset; }
+@keyframes place-shine { from { background-position: 0% 0; } to { background-position: 200% 0; } }
+@media (prefers-reduced-motion: reduce) { .title-chip.place-1 { animation: none; } }
+
+.staff-badge {
+  display: inline-block; vertical-align: middle; margin-left: .4em;
+  font-size: .62rem; font-weight: 800; line-height: 1.7; padding: 0 .5em; border-radius: var(--r-xs);
+  color: #2a1a00; background: linear-gradient(135deg, #fff1a8, #f5c542 50%, #d9a21b);
+  box-shadow: 0 0 8px rgba(245, 197, 66, .4);
+}

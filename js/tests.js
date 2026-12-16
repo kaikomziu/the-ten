@@ -2852,6 +2852,27 @@
     ps.forEach(function (p, i) { eq(!!(p.title && p.lines && p.lines.length), true, (i + 1) + ' ページ目に題か文がない'); });
   });
 
+  test('#191 シーズンの順位のバッジとダイヤ（Ver.8.10）', async function () {
+    var S = TT.Season;
+    eq(S.END_REWARD.master, 150, 'マスターの報酬');
+    eq(S.placeOf(1).diamonds, 300); eq(S.placeOf(3).diamonds, 150); eq(S.placeOf(7).key, 't10');
+    eq(S.placeOf(100).key, 't100'); eq(S.placeOf(101), null, '101位はなし');
+    var b = S.placeBadge('2026-12', 1);
+    eq(b.id, 'p1_202612'); eq(b.text, 'S1 1位'); eq(S.placeKindOf(b.id), '1');
+    eq(TT.Titles.normalize(b).place, '1', '二つ名として色が付く');
+    eq(S.placeKindOf('g_abc'), null);
+    // 受け取り：上に4人 → 5位（TOP10）。2回目はもらえない
+    var P = TT.Profile, saved = P.data, commit = P.commit;
+    P.data = { diamonds: 0, titles: [], seasonHistory: [{ season: '2026-12', matches: 3 }], sr_202612: 1900 };
+    P.commit = async function () {};
+    try {
+      var got = await P.claimSeasonPlace(async function () { return 4; });
+      eq(got.position, 5); eq(P.data.diamonds, 100); eq(P.data.titles[0].id, 'pt10_202612');
+      eq(await P.claimSeasonPlace(async function () { return 0; }), null, '2回目');
+      eq(P.data.diamonds, 100);
+    } finally { P.data = saved; P.commit = commit; }
+  });
+
   async function runTests(report) {
     var out = [], pass = 0, fail = 0;
     for (var i = 0; i < CASES.length; i++) {

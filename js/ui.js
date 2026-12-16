@@ -2070,6 +2070,9 @@
   UI.titleChip = function (title) {
     if (!title) return null;
     var kind = title.official ? ' official' : title.gift ? ' gift' : '';
+    // 順位のバッジ（Ver.8.10）。地をダイヤ・銀・銅などで塗る。id から決めるので写しても落ちない
+    var place = title.place || (TT.Season && TT.Season.placeKindOf(title.id));
+    if (place) kind = ' place place-' + place;
     var chip = el('span', 'title-chip' + kind, title.text);
     if (title.note) chip.title = title.note;
     return chip;
@@ -2995,6 +2998,7 @@
     hs.forEach(function (h) {
       hist.appendChild(el('div', 'season-hist-row',
         'シーズン ' + S.numberOf(h.season) + '　最高 ' + TT.rankLabel(h.peak) + '　最終レート ' + h.rating
+        + (h.place ? '　' + h.place + '位' : '')
         + '　' + h.wins + '勝 ' + h.losses + '敗'));
     });
   };
@@ -3142,6 +3146,8 @@
     // 名前の横に二つ名（Ver.3.11）。色は出どころのとおり（水色・白・金）
     var nameLine = UI.el('strong', 'rank-name');
     nameLine.appendChild(UI.nameWithTitle(r.name, r.title || null));
+    // 運営の人には金の「運営」バッジ（Ver.8.10）。名前ではなく、なりすませない uid で決める
+    if ((global.ADMIN_UIDS || []).indexOf(r.uid) >= 0) nameLine.appendChild(UI.el('span', 'staff-badge', '運営'));
     who.appendChild(nameLine);
     var sub = r.ranked
       ? r.wins + '勝 ' + r.losses + '敗' + (r.draws ? ' ' + r.draws + '分' : '')

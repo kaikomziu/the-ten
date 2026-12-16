@@ -299,6 +299,16 @@
       } catch (e) { return null; }
     },
 
+    /** 指定のシーズンの欄で、rating より上の人数（Ver.8.10 順位のバッジ用）。数えられなければ null */
+    async countAbove(key, rating) {
+      try {
+        var q = this.db.collection('users').where(key, '>', rating);
+        if (typeof q.count !== 'function') return null;
+        var agg = await q.count().get();
+        return agg.data().count;
+      } catch (e) { return null; }
+    },
+
     /* ================================================================ *
      * フレンド（Ver.2.1）
      *

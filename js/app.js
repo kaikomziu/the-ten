@@ -144,6 +144,15 @@
         App.startPings();             // 大会の「準備完了」の知らせ（Ver.4.0）
         // 大会の賞品・払い戻しを、大会の画面を開かなくても受け取れるようにする（Ver.4.3）
         App.listTournaments().catch(function () {});
+        // 終わったシーズンの順位の報酬（Ver.8.10）
+        TT.Profile.claimSeasonPlace(function (k, r) { return TT.Online.countAbove(k, r); }).then(function (got) {
+          if (!got || !got.badge) return;
+          UI.notice({
+            title: 'シーズン ' + TT.Season.numberOf(got.season) + ' は ' + got.position + ' 位でした！',
+            body: '順位のバッジと ◆' + got.diamonds + ' を受け取りました。バッジは設定の「二つ名」から付けられます。',
+            extra: '所持ダイヤ ◆' + TT.Profile.data.diamonds
+          });
+        }).catch(function () {});
         // 終わったボスバトルの報酬（Ver.7.6）
         App.claimBossRewards().catch(function () {});
         // 留守のあいだに売れていた代金を受け取る（Ver.3.5）
