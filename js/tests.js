@@ -2873,6 +2873,24 @@
     } finally { P.data = saved; P.commit = commit; }
   });
 
+  test('#192 シーズンのランクの二つ名（Ver.8.11）', function () {
+    var S = TT.Season, P = TT.Profile, saved = P.data;
+    eq(S.rankTitle('2026-12', 1500).text, 'S1 ブロンズ');
+    eq(S.rankTitle('2027-01', 2100).id, 'rmaster_202701');
+    eq(S.rankTierOf('rgold_202612'), 'gold'); eq(S.rankTierOf('p1_202612'), null);
+    P.data = { titles: [], seasonHistory: [
+      { season: '2026-12', matches: 3, peak: 1960, rating: 1800 },   // 最高ランクで決まる
+      { season: '2027-01', matches: 0, peak: 1730, rating: 1730 }    // 遊んでいないシーズンはなし
+    ] };
+    try {
+      eq(P.grantRankTitles().length, 1);
+      eq(P.data.titles[0].id, 'rgold_202612');
+      eq(TT.Titles.normalize(P.data.titles[0]).text, 'S1 ゴールド');
+      eq(P.grantRankTitles().length, 0, '2回目はなし');
+      eq(P.data.titles.length, 1);
+    } finally { P.data = saved; }
+  });
+
   async function runTests(report) {
     var out = [], pass = 0, fail = 0;
     for (var i = 0; i < CASES.length; i++) {

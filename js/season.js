@@ -56,6 +56,22 @@
     return END_REWARD[TT.rankOf(peakRating).tier] || 0;
   }
 
+  /** シーズンを終えたランクの二つ名（Ver.8.11）。例：S1 ゴールド。
+   *  id は r<ランク>_<シーズン>。シーズンごとに別のものとして残る。 */
+  function rankTitle(seasonId, peakRating) {
+    var k = TT.rankOf(peakRating), n = numberOf(seasonId);
+    return {
+      id: 'r' + k.tier + '_' + String(seasonId).replace('-', ''),
+      text: 'S' + n + ' ' + k.name,
+      note: 'シーズン ' + n + ' のランクマッチで' + k.name + 'ランクに到達した証。'
+    };
+  }
+  /** 二つ名の id からランク（色）を取り出す。ランクの二つ名でなければ null */
+  function rankTierOf(id) {
+    var m = /^r(bronze|silver|division|gold|master)_\d{6}$/.exec(String(id || ''));
+    return m ? m[1] : null;
+  }
+
   /* ---------------- 順位別バッジ（Ver.8.10） ----------------
    * シーズンが終わったときのランキングの順位で、バッジ（二つ名）とダイヤがもらえる。
    * バッジの id は p<区分>_<シーズン> にして、どこに写しても色が分かるようにする。 */
@@ -122,6 +138,7 @@
   TT.Season = {
     idOf: idOf, numberOf: numberOf, endsAt: endsAt, field: field,
     softReset: softReset, endReward: endReward, END_REWARD: END_REWARD,
+    rankTitle: rankTitle, rankTierOf: rankTierOf,
     PASS: PASS, xpFor: xpFor, levelOf: levelOf, reward: reward,
     PLACES: PLACES, placeOf: placeOf, placeBadge: placeBadge, placeKindOf: placeKindOf
   };

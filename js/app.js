@@ -84,6 +84,9 @@
         var se = res.seasonEnd;
         var lines = [];
         if (se.played) lines.push('最高ランク ' + TT.rankLabel(se.peak) + ' の報酬 ◆' + se.endGift);
+        (res.rankTitles || []).forEach(function (r) {
+          if (r.season === se.prev) lines.push('二つ名「' + r.title.text + '」を受け取りました');
+        });
         if (se.passDiamonds) lines.push('受け取り忘れたシーズンパスの報酬 ◆' + se.passDiamonds);
         lines.push('レート ' + se.ratingBefore + ' → ' + se.ratingAfter + '（1500 との差を半分にしました）');
         notices.push({
@@ -91,6 +94,15 @@
           body: 'シーズン ' + TT.Season.numberOf(se.next) + ' が始まりました！',
           steps: lines,
           extra: '所持ダイヤ ◆' + TT.Profile.data.diamonds
+        });
+      }
+      // 二つ名が入る前（Ver.8.10 まで）にシーズンを締めた人へ、さかのぼって渡したとき（Ver.8.11）
+      var late = (res.rankTitles || []).filter(function (r) { return !res.seasonEnd || r.season !== res.seasonEnd.prev; });
+      if (late.length) {
+        notices.push({
+          title: 'シーズンの二つ名が届きました',
+          body: '終わったシーズンの最高ランクに応じた二つ名です。設定の「二つ名」から付けられます。',
+          steps: late.map(function (r) { return '二つ名「' + r.title.text + '」を受け取りました'; })
         });
       }
       // はじめての人には、チュートリアルを案内する（見たことがある端末には出さない）

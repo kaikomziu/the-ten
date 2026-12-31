@@ -2306,6 +2306,17 @@ body.kb-nav .card:focus { transform: translateY(-6px); }
 @keyframes place-shine { from { background-position: 0% 0; } to { background-position: 200% 0; } }
 @media (prefers-reduced-motion: reduce) { .title-chip.place-1 { animation: none; } }
 
+/* シーズンのランクの二つ名（Ver.8.11）。金の地は運営の色なので、地は塗らず頭の印だけに色を付ける */
+.title-chip.season-rank::before {
+  content: ''; display: inline-block; width: .55em; height: .55em; margin-right: .4em;
+  transform: rotate(45deg); background: var(--sr, #fff); vertical-align: .05em;
+}
+.season-rank-bronze { --sr: #c47a45; }
+.season-rank-silver { --sr: #c9d3e0; }
+.season-rank-division { --sr: #5fb0ff; }
+.season-rank-gold { --sr: #f5c451; }
+.season-rank-master { --sr: #c06bff; }
+
 .staff-badge {
   display: inline-block; vertical-align: middle; margin-left: .4em;
   font-size: .62rem; font-weight: 800; line-height: 1.7; padding: 0 .5em; border-radius: var(--r-xs);

@@ -889,6 +889,20 @@
     [/^シーズン (\d+) のランクマッチを (\d+) 位で終えた証。$/, 'Finished Season $1 ranked matches at #$2.']
   ] });
 
+  /* ===================== シーズンのランクの二つ名（Ver.8.11） ===================== */
+  I.add({ exact: {
+    'シーズンが終わると、そのシーズンの最高ランクに応じて、二つ名（「S1 ゴールド」など）とダイヤがもらえる（ブロンズ◆10・シルバー◆20・ディビジョン◆30・ゴールド◆50・マスター◆150）。ランクマッチを1回以上した人が対象。': 'When a season ends, you get a title (such as "S1 Gold") and diamonds for your highest rank that season (Bronze ◆10, Silver ◆20, Division ◆30, Gold ◆50, Master ◆150). You need at least one ranked match.',
+    'シーズンの二つ名が届きました': 'Your season title has arrived',
+    '終わったシーズンの最高ランクに応じた二つ名です。設定の「二つ名」から付けられます。': 'This title reflects your highest rank in a finished season. Wear it from "Title" in Settings.'
+  }, patterns: ['ブロンズ:Bronze', 'シルバー:Silver', 'ディビジョン:Division', 'ゴールド:Gold', 'マスター:Master'].reduce(function (out, p) {
+    var ja = p.split(':')[0], en = p.split(':')[1];
+    return out.concat([
+      [new RegExp('^S(\\d+) ' + ja + '$'), 'S$1 ' + en],
+      [new RegExp('^二つ名「S(\\d+) ' + ja + '」を受け取りました$'), 'You got the title "S$1 ' + en + '"'],
+      [new RegExp('^シーズン (\\d+) のランクマッチで' + ja + 'ランクに到達した証。$'), 'Reached ' + en + ' rank in Season $1 ranked matches.']
+    ]);
+  }, []) });
+
   /* ===================== 数字入りの型 ===================== */
   I.add({ patterns: [
     [/^あと\s*(\d+)\s*枚$/, '$1 more cards'],

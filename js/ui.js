@@ -2073,6 +2073,9 @@
     // 順位のバッジ（Ver.8.10）。地をダイヤ・銀・銅などで塗る。id から決めるので写しても落ちない
     var place = title.place || (TT.Season && TT.Season.placeKindOf(title.id));
     if (place) kind = ' place place-' + place;
+    // シーズンのランクの二つ名（Ver.8.11）。頭にランクの色の印を付ける
+    var tier = TT.Season && TT.Season.rankTierOf(title.id);
+    if (tier) kind = ' season-rank season-rank-' + tier;
     var chip = el('span', 'title-chip' + kind, title.text);
     if (title.note) chip.title = title.note;
     return chip;

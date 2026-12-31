@@ -222,11 +222,12 @@
       var revengeGift = this.grantRevengeGift();   // Ver.7.1 第五弾の記念ダイヤ
       var nowMs = await this.backend.now();
       var seasonEnd = this.rolloverSeason(nowMs);   // Ver.8.7
+      var rankTitles = this.grantRankTitles();      // Ver.8.11 ランクの二つ名
       this.rolloverDaily(nowMs);
       this.data.missions.daily.login = 1;      // ログインミッションの達成
       await this.commit();
       this.emit();
-      return { fresh: fresh, retiredNotice: retired, revengeGift: revengeGift, seasonEnd: seasonEnd };
+      return { fresh: fresh, retiredNotice: retired, revengeGift: revengeGift, seasonEnd: seasonEnd, rankTitles: rankTitles };
     },
 
     async commit() { await this.backend.save(this.data); this.emit(); },
@@ -463,6 +464,25 @@
         passDiamonds: pass.diamonds, passTitle: pass.titles.length > 0,
         ratingBefore: before, ratingAfter: d.rating, peak: entry.peak
       };
+    },
+
+    /**
+     * 終わったシーズンの最高ランクの二つ名を渡す（Ver.8.11）。保存は呼び出し側。
+     * 履歴をすべて見るので、この機能が入る前にシーズンを締めた人にもさかのぼって渡る。
+     * 渡したら履歴に rankTitle を書くので、2回は渡さない。
+     */
+    grantRankTitles() {
+      var S = TT.Season, d = this.data, got = [];
+      var list = Array.isArray(d.titles) ? d.titles : (d.titles = []);
+      (d.seasonHistory || []).forEach(function (h) {
+        if (h.rankTitle || !(h.matches > 0)) return;
+        var t = S.rankTitle(h.season, h.peak);
+        h.rankTitle = t.id;
+        if (list.some(function (x) { return (x && (x.id || x)) === t.id; })) return;
+        list.push(t);
+        got.push({ season: h.season, title: t });
+      });
+      return got;
     },
 
     /**
